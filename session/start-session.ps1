@@ -51,6 +51,14 @@ Get-ChildItem env: | Where-Object { $_.Name -match '^(CLAUDE|DISCORD_|AI_AGENT$)
     if ($own) { Set-Item "env:$($_.Name)" $own } else { Remove-Item "env:$($_.Name)" }
 }
 $env:DISCORD_STATE_DIR = $state
+# A Claude Code opened without bot settings fails to start the Discord server, and that failure is remembered for all sessions for a while. Forget it.
+$failed = "$HOME\.claude\mcp-needs-auth-cache.json"
+if (Test-Path -LiteralPath $failed) {
+    try {
+        $r = Get-Content -LiteralPath $failed -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($r."plugin:discord:discord") { $r.PSObject.Properties.Remove("plugin:discord:discord"); [IO.File]::WriteAllText($failed, ($r | ConvertTo-Json -Depth 5 -Compress)) }
+    } catch { Write-Warning "$failed cannot be read: $_" }
+}
 $host.UI.RawUI.WindowTitle = "Claude Code - Discord - $Name (do not close)"
 Set-Location -LiteralPath $s.folder
 try { claude @run } finally { Remove-Item -LiteralPath $lock -ErrorAction SilentlyContinue }
