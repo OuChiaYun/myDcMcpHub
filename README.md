@@ -147,6 +147,7 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 .\session\session.ps1 start my-project       # 開啟並接續對話；第一次會建立新對話
 .\session\session.ps1 stop my-project
 .\session\session.ps1 restart my-project
+.\session\session.ps1 move my-project        # 把 bot 設定移到 mcp\my-project，再重新開啟
 ```
 
 `stop` 與 `restart` 不會關閉正在工作的 session，除非加上 `-Force`。

@@ -1,7 +1,8 @@
 # Opens, closes and lists the sessions of sessions.json.
 # usage: session.ps1 status
 #        session.ps1 start|stop|restart <name> [-Force]     -Force: also close a session that is working
-param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart")][string]$Action, [string]$Name, [switch]$Force, [string]$Config, [string]$Running = "$HOME\.claude\sessions")
+#        session.ps1 move <name> [-Force]                   moves its bot settings to mcp\<name> and opens it again
+param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart", "move")][string]$Action, [string]$Name, [switch]$Force, [string]$Config, [string]$Running = "$HOME\.claude\sessions")
 $ErrorActionPreference = "Stop"
 if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
@@ -42,6 +43,21 @@ function Open-Session($n) {
     & (Join-Path $PSScriptRoot "check-session.ps1") -Name $n -Since $since -Config $Config -Quiet
     if ($LASTEXITCODE) { exit 1 }
 }
+function Move-Settings($n) {
+    $root = Split-Path $Config; $new = Join-Path $root $n; $dir = $all.$n.stateDir
+    $old = if ([IO.Path]::IsPathRooted($dir)) { $dir } else { Join-Path $root $dir }
+    if ($old.TrimEnd('\') -eq $new) { "The settings of $n are in $new already."; return }
+    if (-not (Test-Path -LiteralPath (Join-Path $old ".env"))) { throw "No bot settings in $old" }
+    if (Test-Path -LiteralPath $new) { throw "$new exists already. Nothing was changed." }
+    Close-Session $n
+    # the Discord server of the closed session may need a moment to end
+    for ($i = 0; $i -lt 20; $i++) { try { [IO.Directory]::Move($old, $new); break } catch { $why = $_.Exception.Message; Start-Sleep -Milliseconds 500 } }
+    if (Test-Path -LiteralPath $new) {
+        $all.$n.stateDir = $n; [IO.File]::WriteAllText($Config, ($all | ConvertTo-Json -Depth 5))
+        "The settings of $n are now in $new."
+    } else { "The settings of $n could NOT be moved: $why They stay in $old." }
+    Open-Session $n
+}
 if ($Action -eq "status") {
     foreach ($n in $all.PSObject.Properties.Name) { $o = Find-Session $all.$n; if ($o) { "{0}: open, {1}, version {3} (process {2})" -f $n, $o.Status, $o.Id, $o.Version } else { "${n}: closed" } }
     return
@@ -49,3 +65,4 @@ if ($Action -eq "status") {
 if (-not $Name -or $Name -notin $all.PSObject.Properties.Name) { throw "Unknown session '$Name'. Known: $($all.PSObject.Properties.Name -join ', ')" }
 if ($Action -in "stop", "restart") { Close-Session $Name }
 if ($Action -in "start", "restart") { Open-Session $Name }
+if ($Action -eq "move") { Move-Settings $Name }
