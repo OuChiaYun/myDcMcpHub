@@ -175,7 +175,7 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 .\skills\update-skills.ps1                    # 更新
 ```
 
-Repository 中的 `skills/<名稱>/SKILL.md` 會安裝到 `~/.claude/skills/`，所有 session 共用。不是由這個程式安裝的 skill 不會被修改。
+Repository 中的 `skills/<名稱>/SKILL.md` 會安裝到 `~/.claude/skills/`，所有 session 共用。本專案不附 skill；放置位置與寫法請見 [`skills/README.md`](skills/README.md)。
 
 ### 完整的權限詢問
 
@@ -260,7 +260,8 @@ my_MCP/
 │   ├── check-session.ps1         確認收得到訊息
 │   └── permission_text.py        完整的權限詢問
 ├── skills/
-│   └── update-skills.ps1         同步 skill
+│   ├── README.md                 skill 的放置位置與寫法
+│   └── update-skills.ps1         安裝與更新 skill
 ├── notify/
 │   ├── notify-discord.sh         通知指令
 │   ├── notify_discord.py         格式、分段與附件
