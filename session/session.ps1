@@ -13,7 +13,12 @@ function Find-Session($s) {
         if ($r.kind -ne "interactive" -or $r.cwd -ne $s.folder) { continue }
         $p = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$r.pid)"
         # only sessions that listen to Discord; another window in the same folder is left alone
-        if ($p -and $p.Name -eq "claude.exe" -and $p.CommandLine -match "--channels") { return [pscustomobject]@{ Id = $p.ProcessId; Parent = $p.ParentProcessId; Status = $r.status; Session = $r.sessionId } }
+        if ($p -and $p.Name -eq "claude.exe" -and $p.CommandLine -match "--channels") {
+            $state = $r.status
+            # idle, but a command it started still runs in the background: closing the session would stop that too
+            if ($state -eq "idle" -and (Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.ProcessId)" | Where-Object { $_.Name -match '^(bash|powershell|pwsh)\.exe$' })) { $state = "background work" }
+            return [pscustomobject]@{ Id = $p.ProcessId; Parent = $p.ParentProcessId; Status = $state; Session = $r.sessionId; Version = $r.version }
+        }
     }
 }
 function Close-Session($n) {
@@ -37,7 +42,7 @@ function Open-Session($n) {
     if ($LASTEXITCODE) { exit 1 }
 }
 if ($Action -eq "status") {
-    foreach ($n in $all.PSObject.Properties.Name) { $o = Find-Session $all.$n; if ($o) { "{0}: open, {1} (process {2})" -f $n, $o.Status, $o.Id } else { "${n}: closed" } }
+    foreach ($n in $all.PSObject.Properties.Name) { $o = Find-Session $all.$n; if ($o) { "{0}: open, {1}, version {3} (process {2})" -f $n, $o.Status, $o.Id, $o.Version } else { "${n}: closed" } }
     return
 }
 if (-not $Name -or $Name -notin $all.PSObject.Properties.Name) { throw "Unknown session '$Name'. Known: $($all.PSObject.Properties.Name -join ', ')" }

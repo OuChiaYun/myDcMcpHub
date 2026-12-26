@@ -27,6 +27,7 @@
 ## 功能
 
 - **管家 session**：保持開啟的 session，從 Discord 開啟、關閉、重啟其他 session。
+- **一次更新**：更新 Claude Code，並重新啟動所有開著的 session，接回原本的對話。
 - **接續對話**：依設定檔接續每個專案原本的對話，啟動後確認收得到訊息。
 - **設定隔離**：每個 session 使用獨立的設定資料夾，各自管理 bot token 與頻道名單。
 - **Skill 同步**：從 Git repository 更新 skill，執行中的 session 不需重新啟動。
@@ -166,6 +167,18 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 .\butler\keep-butler.ps1 -Install    # 每 5 分鐘檢查一次；-Remove 可移除
 ```
 
+### 更新 Claude Code
+
+```powershell
+.\session\update-sessions.ps1 -Check    # 列出還在用舊版的 session
+.\session\update-sessions.ps1           # 更新並重新啟動
+```
+
+Session 要重新啟動才會使用新版，但不能重啟自己，所以由一個獨立的程式執行：先更新，再逐一重啟，管家排在最後，完成後發送通知。
+
+- 正在工作或有背景指令的 session 不會被中斷，等它做完才重啟；超過 `-WaitMinutes`（預設 60 分鐘）就保留舊版，並寫在通知裡。
+- 更新失敗時，不會重啟任何 session。
+
 ### 更新 skill
 
 ```powershell
@@ -256,6 +269,7 @@ my_MCP/
 ├── session/
 │   ├── session.ps1               開啟、關閉、重啟、狀態
 │   ├── start-session.ps1         在目前的視窗啟動
+│   ├── update-sessions.ps1       更新 Claude Code 並重啟所有 session
 │   ├── check-session.ps1         確認收得到訊息
 │   └── permission_text.py        完整的權限詢問
 ├── skills/
