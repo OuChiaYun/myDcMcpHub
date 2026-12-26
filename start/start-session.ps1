@@ -1,0 +1,37 @@
+# Opens the Claude Code session of one project and continues the same conversation.
+# usage: start-session.ps1 -Name <name in sessions.json> [-New] [-DryRun]
+#   -New     start a new conversation (needed the first time)
+#   -DryRun  only show what would be started
+param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [string]$Config = "$HOME\.claude\channels\sessions.json")
+$ErrorActionPreference = "Stop"
+if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
+$s = (Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json).$Name
+if (-not $s) { throw "'$Name' is not in $Config" }
+if (-not (Test-Path -LiteralPath $s.folder)) { throw "No such folder: $($s.folder)" }
+$state = Join-Path "$HOME\.claude\channels" $s.stateDir
+if (-not (Test-Path -LiteralPath (Join-Path $state ".env"))) { throw "No bot settings in $state" }
+
+# Two sessions with the same bot answer in each other's channels: refuse the second one.
+$lock = Join-Path $state "session.pid"
+if (Test-Path -LiteralPath $lock) {
+    $old = Get-Process -Id ([int](Get-Content -LiteralPath $lock)) -ErrorAction SilentlyContinue
+    if ($old -and $old.ProcessName -match 'powershell|pwsh') { throw "A session with this bot is open already (process $($old.Id))" }
+}
+
+$run = @("--channels", "plugin:discord@claude-plugins-official")
+if (-not $New) {
+    # Never fall back to a new conversation silently: it would know nothing of the earlier work.
+    if (-not $s.sessionId) { throw "No sessionId for '$Name'. Use -New the first time." }
+    $slug = $s.folder -replace '[^A-Za-z0-9]', '-'
+    if (-not (Test-Path -LiteralPath "$HOME\.claude\projects\$slug\$($s.sessionId).jsonl")) { throw "The conversation $($s.sessionId) was not found. Correct sessionId in $Config, or use -New." }
+    $run = @("--resume", $s.sessionId) + $run
+}
+if ($DryRun) { "folder:  $($s.folder)"; "bot:     $state"; "command: claude $($run -join ' ')"; return }
+
+Set-Content -LiteralPath $lock -Value $PID
+$check = Join-Path $PSScriptRoot "check-session.ps1"; $since = (Get-Date).ToUniversalTime().ToString("o")
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$check`" -Name `"$Name`" -Since $since -Config `"$Config`""
+$env:DISCORD_STATE_DIR = $state
+$host.UI.RawUI.WindowTitle = "Claude Code - Discord - $Name (do not close)"
+Set-Location -LiteralPath $s.folder
+try { claude @run } finally { Remove-Item -LiteralPath $lock -ErrorAction SilentlyContinue }

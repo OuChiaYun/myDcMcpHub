@@ -1,0 +1,13 @@
+# secrets and personal settings: never in the repository
+.env
+access.json
+sessions.json
+discord_webhooks/
+inbox/
+approved/
+.credentials.json
+*_state.json
+*.log
+*.pid
+node_modules/
+__pycache__/
