@@ -315,6 +315,7 @@ myMCP/
 ## 安全性
 
 - **能傳訊息給 bot 的人，等於能操作這台電腦。** `access.json` 只加入信任的使用者，並維持 `allowlist` 政策。
+- 管家預設可以操作整台電腦。刪除、`git push` 會先請使用者按允許；密碼、token 與金鑰不能讀取。規則在 `butler/CLAUDE.md` 與 `butler/.claude/settings.json`。
 - 管家不能修改頻道名單；新增頻道需由使用者在電腦上完成。
 - Skill 會影響每個 session 的行為，只使用信任的 repository。
 - bot token 與 webhook 網址都是機密，外流時請立即在 Discord 重新產生。

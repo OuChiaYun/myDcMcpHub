@@ -3,20 +3,57 @@
     "allow": [
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 status)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 start *)",
-      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1 -Check)",
-      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1 -Check)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 stop *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 restart *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 move *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1 *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1 *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../skills/update-skills.ps1 -Check)",
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "ListAgents",
+      "SendMessage",
       "mcp__plugin_discord_discord__reply",
       "mcp__plugin_discord_discord__react",
-      "mcp__plugin_discord_discord__fetch_messages"
+      "mcp__plugin_discord_discord__edit_message",
+      "mcp__plugin_discord_discord__fetch_messages",
+      "mcp__plugin_discord_discord__download_attachment"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(* rm *)",
+      "Bash(rmdir *)",
+      "Bash(*Remove-Item*)",
+      "Bash(*Clear-Content*)",
+      "Bash(git push*)",
+      "Bash(* git push*)",
+      "Bash(*git clean*)",
+      "Bash(*git reset --hard*)",
+      "Bash(* -Force*)",
+      "PowerShell(*Remove-Item*)",
+      "PowerShell(*Clear-Content*)",
+      "PowerShell(rm *)",
+      "PowerShell(del *)",
+      "PowerShell(*git push*)",
+      "PowerShell(*git clean*)",
+      "PowerShell(*git reset --hard*)"
     ],
     "deny": [
-      "Read(~/.claude/channels/**)",
       "Read(../../mcp/**)",
       "Edit(../../mcp/**)",
+      "Read(~/.claude/channels/**)",
       "Edit(~/.claude/channels/**)",
-      "Write",
-      "NotebookEdit"
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Edit(~/.claude/.credentials.json)"
     ]
   }
 }
