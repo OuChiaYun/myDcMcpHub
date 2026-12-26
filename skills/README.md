@@ -15,7 +15,6 @@ Skill 是一份寫給 Claude Code 的工作說明，例如「報告要怎麼寫�
 ```text
 skills/
 ├── README.md
-├── update-skills.ps1        安裝與更新
 └── my-skill/                你的 skill
     ├── SKILL.md             必要：名稱、說明、步驟
     ├── references/          選用：需要時才讀的詳細規則
@@ -44,9 +43,9 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 把 skill 放在任何一個 Git repository 的 `skills/` 之下（可以是自己 fork 的本專案，或另一個 private repository），再執行：
 
 ```powershell
-.\skills\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
-.\skills\update-skills.ps1 -Check                    # 只列出改變
-.\skills\update-skills.ps1                           # 更新
+.\powershell\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
+.\powershell\update-skills.ps1 -Check                    # 只列出改變
+.\powershell\update-skills.ps1                           # 更新
 ```
 
 ```text
@@ -67,8 +66,8 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 每個 skill 可以有一個伺服器表情。在訊息的任何位置輸入 `:sk`，Discord 就會列出所有 skill，選了再繼續打字：
 
 ```powershell
-python .\skills\skill-emojis.py             # 新增、重畫、移除，讓表情和 skill 一致
-python .\skills\skill-emojis.py --remove    # 全部移除
+python .\python\skill_emojis.py             # 新增、重畫、移除，讓表情和 skill 一致
+python .\python\skill_emojis.py --remove    # 全部移除
 ```
 
 `update-skills.ps1` 和開啟 session 時都會自動執行，新增的 skill 不需要另外設定。

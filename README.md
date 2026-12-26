@@ -49,6 +49,14 @@ flowchart LR
     S -.-> B & P1 & P2
 ```
 
+### 每個角色能做什麼
+
+![Use case diagram](docs/use-cases/use_case_diagram.png)
+
+使用者交代工作；一般的 session 做專案的工作，管家（Manager）做電腦上的工作並管理其他 session。每個 use case 的步驟和例外情況：[`docs/use-cases`](docs/use-cases/README.md)
+
+### Session 的組成
+
 每個 session 內部的組成：
 
 ![Session architecture](docs/images/architecture.png)
@@ -143,11 +151,11 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 ### 管理 session
 
 ```powershell
-.\session\session.ps1 status                 # 列出所有 session：關閉、閒置或工作中
-.\session\session.ps1 start my-project       # 開啟並接續對話；第一次會建立新對話
-.\session\session.ps1 stop my-project
-.\session\session.ps1 restart my-project
-.\session\session.ps1 move my-project        # 把 bot 設定移到 mcp\my-project，再重新開啟
+.\powershell\session.ps1 status                 # 列出所有 session：關閉、閒置或工作中
+.\powershell\session.ps1 start my-project       # 開啟並接續對話；第一次會建立新對話
+.\powershell\session.ps1 stop my-project
+.\powershell\session.ps1 restart my-project
+.\powershell\session.ps1 move my-project        # 把 bot 設定移到 mcp\my-project，再重新開啟
 ```
 
 `stop` 與 `restart` 不會關閉正在工作的 session，除非加上 `-Force`。
@@ -157,7 +165,7 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 第一次在電腦上開啟，並確認信任該資料夾：
 
 ```powershell
-.\session\session.ps1 start butler
+.\powershell\session.ps1 start butler
 ```
 
 之後在管家的 Discord 頻道用一般的文字下指令，例如「現在狀態」、「重啟 my-project」、「更新 skill」。可執行的指令與規則定義在 [`butler/CLAUDE.md`](butler/CLAUDE.md)；自己的指令可寫在 `butler/CLAUDE.local.md`。
@@ -165,14 +173,15 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 讓管家在登入 Windows 後保持開啟：
 
 ```powershell
-.\butler\keep-butler.ps1 -Install    # 每 5 分鐘檢查一次；-Remove 可移除
+.\powershell\keep-butler.ps1 -Install    # 每 5 分鐘檢查一次；-Remove 可移除
 ```
 
 ### 更新 Claude Code
 
 ```powershell
-.\session\update-sessions.ps1 -Check    # 列出還在用舊版的 session
-.\session\update-sessions.ps1           # 更新並重新啟動
+.\powershell\update-sessions.ps1 -Check    # 列出還在用舊版的 session
+.\powershell\update-sessions.ps1           # 更新並重新啟動
+.\powershell\update-sessions.ps1 -Restart  # 不更新，只重新啟動所有開著的 session，包含管家
 ```
 
 Session 要重新啟動才會使用新版，但不能重啟自己，所以由一個獨立的程式執行：先更新，再逐一重啟，管家排在最後，完成後發送通知。
@@ -183,9 +192,9 @@ Session 要重新啟動才會使用新版，但不能重啟自己，所以由一
 ### 更新 skill
 
 ```powershell
-.\skills\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
-.\skills\update-skills.ps1 -Check             # 只列出改變
-.\skills\update-skills.ps1                    # 更新
+.\powershell\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
+.\powershell\update-skills.ps1 -Check             # 只列出改變
+.\powershell\update-skills.ps1                    # 更新
 ```
 
 檔案只有 repository 那一份；`~/.claude/skills/` 裡是指向 `skills/<名稱>/` 的連結，所有 session 共用。本專案不附 skill；放置位置與寫法請見 [`skills/README.md`](skills/README.md)。
@@ -193,7 +202,7 @@ Session 要重新啟動才會使用新版，但不能重啟自己，所以由一
 ### 完整的權限詢問
 
 ```powershell
-python session\permission_text.py          # 套用；--check 檢查，--undo 還原
+python python\permission_text.py          # 套用；--check 檢查，--undo 還原
 ```
 
 ```text
@@ -210,8 +219,8 @@ command: git push origin feature/a
 在 Git Bash 執行：
 
 ```bash
-notify/notify-discord.sh "建置完成"
-notify/notify-discord.sh "測試報告" report.pdf
+bash/notify-discord.sh "建置完成"
+bash/notify-discord.sh "測試報告" report.pdf
 ```
 
 超過 Discord 長度上限的訊息會自動分段。要加上自己的內容（例如頁尾）時，寫一個 `~/.claude/notify_extra.py`，可用的函式請見 `notify_discord.py` 開頭的說明。
@@ -220,8 +229,8 @@ notify/notify-discord.sh "測試報告" report.pdf
 
 ```bash
 echo "已完成 3 / 10" > ~/.claude/progress/current.md
-notify/progress-heartbeat.sh start    # 預設每 20 分鐘送出一次
-notify/progress-heartbeat.sh stop
+bash/progress-heartbeat.sh start    # 預設每 20 分鐘送出一次
+bash/progress-heartbeat.sh stop
 ```
 
 第一次使用前先建立 `~/.claude/progress/`。間隔可用環境變數 `INTERVAL`（秒）調整；要送到不同的頻道時，把 webhook 網址存成 `~/.claude/discord_webhooks/_progress.txt`。
@@ -289,26 +298,27 @@ Session 收到訊息時，bot 可以先加上一個表情，表示已經看到�
 
 ```text
 myMCP/
+├── powershell/                   在 Windows 執行的指令
+│   ├── session.ps1               開啟、關閉、重啟、狀態、搬移設定
+│   ├── start-session.ps1         在目前的視窗啟動
+│   ├── check-session.ps1         確認收得到訊息
+│   ├── update-sessions.ps1       更新 Claude Code，並重啟所有 session
+│   ├── close-terminals.ps1       關閉沒有程式在跑的 terminal
+│   ├── keep-butler.ps1           讓管家保持開啟
+│   └── update-skills.ps1         安裝與更新 skill
+├── bash/                         在 Git Bash 執行的指令
+│   ├── notify-discord.sh         發送通知
+│   └── progress-heartbeat.sh     定時回報進度
+├── python/
+│   ├── notify_discord.py         通知的格式、分段與附件
+│   ├── permission_text.py        完整的權限詢問
+│   └── skill_emojis.py           讓 Discord 表情和 skill 一致
 ├── butler/
 │   ├── CLAUDE.md                 管家的指令與規則
-│   ├── .claude/settings.json     管家的權限
-│   └── keep-butler.ps1           讓管家保持開啟
-├── session/
-│   ├── session.ps1               開啟、關閉、重啟、狀態
-│   ├── start-session.ps1         在目前的視窗啟動
-│   ├── update-sessions.ps1       更新 Claude Code 並重啟所有 session
-│   ├── close-terminals.ps1       關閉沒有程式在跑的 terminal
-│   ├── check-session.ps1         確認收得到訊息
-│   └── permission_text.py        完整的權限詢問
-├── skills/
-│   ├── README.md                 skill 的放置位置與寫法
-│   └── update-skills.ps1         安裝與更新 skill
-├── notify/
-│   ├── notify-discord.sh         通知指令
-│   ├── notify_discord.py         格式、分段與附件
-│   └── progress-heartbeat.sh     定時回報進度
+│   └── .claude/settings.json     管家的權限
+├── skills/                       放 skill 的位置與寫法
 ├── config/                       設定範例
-├── docs/                         圖檔
+├── docs/                         圖檔與 use case
 └── LICENSE
 ```
 

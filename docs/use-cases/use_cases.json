@@ -1,0 +1,450 @@
+{
+ "system": "myMCP",
+ "actors": {
+  "User": {
+   "name": "使用者"
+  },
+  "Session": {
+   "name": "session",
+   "side": "right"
+  },
+  "Normal Session": {
+   "name": "專案的 session",
+   "is": "Session",
+   "side": "right"
+  },
+  "Manager": {
+   "name": "管家",
+   "is": "Session"
+  }
+ },
+ "cases": [
+  {
+   "id": "UC-MCP-001",
+   "en": "Request approval",
+   "name": "詢問是否同意",
+   "actor": "Session",
+   "supporting": [
+    "User"
+   ],
+   "pre": "",
+   "post": "使用者同意，session 執行這個動作。",
+   "flow": [
+    "session 要做需要使用者同意的動作。",
+    "系統私訊使用者，說明是哪個 session 要做什麼。",
+    "使用者選擇同意。",
+    "系統把答案告訴 session，session 執行這個動作。"
+   ],
+   "ok": "同意，執行動作",
+   "alt": [
+    {
+     "at": "3.a",
+     "when": "使用者選擇拒絕。",
+     "then": [
+      "系統把答案告訴 session，session 不執行這個動作。",
+      "結束 use case。"
+     ],
+     "scenario": "拒絕，沒有執行"
+    },
+    {
+     "at": "3.b",
+     "when": "回答的人不在可以同意的名單裡。",
+     "then": [
+      "系統告訴他沒有權限，並繼續等待。",
+      "回到 Basic Flow 3。"
+     ],
+     "scenario": "沒有權限的人不能同意"
+    }
+   ],
+   "include": []
+  },
+  {
+   "id": "UC-MCP-002",
+   "en": "Send notification",
+   "name": "發送通知",
+   "actor": "Session",
+   "pre": "",
+   "post": "使用者在 Discord 收到通知和附件。",
+   "flow": [
+    "session 送出要告訴使用者的訊息和附件。",
+    "系統加上時間和專案名稱。",
+    "系統把通知送到這個專案的頻道。",
+    "使用者收到通知。"
+   ],
+   "ok": "通知送出",
+   "alt": [
+    {
+     "at": "1.a",
+     "when": "附件不存在。",
+     "then": [
+      "系統略過這個附件。",
+      "回到 Basic Flow 2。"
+     ],
+     "scenario": "略過不存在的附件"
+    },
+    {
+     "at": "3.a",
+     "when": "沒有設定要送到哪個頻道。",
+     "then": [
+      "系統告訴 session 沒有送出。",
+      "結束 use case。"
+     ],
+     "scenario": "沒有設定頻道，通知沒有送出"
+    }
+   ],
+   "supporting": [
+    "User"
+   ]
+  },
+  {
+   "id": "UC-MCP-003",
+   "en": "Assign project work",
+   "name": "交代專案工作",
+   "actor": "User",
+   "supporting": [
+    "Normal Session"
+   ],
+   "pre": "",
+   "post": "專案的工作完成，使用者在同一個頻道看到結果。",
+   "flow": [
+    "使用者在專案的頻道說要做什麼。",
+    "系統確認使用者可以使用這個專案。",
+    "系統把工作交給這個專案的 session，並標示已經收到。",
+    "session 完成工作。",
+    "系統在同一個頻道回覆結果。"
+   ],
+   "ok": "工作完成",
+   "alt": [
+    {
+     "at": "1.a",
+     "when": "專案的 session 是關閉的。",
+     "then": [
+      "系統沒有回覆，工作不會開始；之後開啟也不會補做。",
+      "結束 use case。"
+     ],
+     "scenario": "session 關閉，工作沒有開始"
+    },
+    {
+     "at": "2.a",
+     "when": "使用者不在可以使用的名單裡。",
+     "then": [
+      "系統忽略訊息，不回覆。",
+      "結束 use case。"
+     ],
+     "scenario": "不在名單，訊息被忽略"
+    }
+   ],
+   "include": []
+  },
+  {
+   "id": "UC-MCP-004",
+   "en": "Report progress",
+   "name": "定時回報進度",
+   "actor": "Normal Session",
+   "supporting": [
+    "User"
+   ],
+   "pre": "",
+   "post": "工作期間，使用者定時收到最新的進度。",
+   "flow": [
+    "session 開始一件長時間的工作，並寫下目前的進度。",
+    "系統每隔一段時間把最新的進度送給使用者。",
+    "session 完成工作，停止回報。"
+   ],
+   "ok": "定時收到進度",
+   "alt": [
+    {
+     "at": "1.a",
+     "when": "已經有一個進度回報在執行。",
+     "then": [
+      "系統不開始第二個。",
+      "回到 Basic Flow 2。"
+     ],
+     "scenario": "已經在回報"
+    }
+   ],
+   "include": []
+  },
+  {
+   "id": "UC-MCP-005",
+   "en": "Assign computer work",
+   "name": "交代電腦上的工作",
+   "actor": "User",
+   "supporting": [
+    "Manager"
+   ],
+   "pre": "",
+   "post": "電腦上的工作完成，使用者在管家的頻道看到結果。",
+   "flow": [
+    "使用者在管家的頻道說要做什麼，例如整理檔案或關閉不用的視窗。",
+    "系統把工作交給管家。",
+    "管家完成工作。",
+    "系統在同一個頻道回覆結果。"
+   ],
+   "ok": "工作完成",
+   "alt": [
+    {
+     "at": "3.a",
+     "when": "工作會刪除、送出資料，或中斷正在用的東西。",
+     "then": [
+      "管家說明會影響什麼，並詢問使用者。",
+      "使用者同意，回到 Basic Flow 3；不同意，結束 use case。"
+     ],
+     "scenario": "先詢問使用者"
+    },
+    {
+     "at": "3.b",
+     "when": "工作需要讀取密碼或金鑰。",
+     "then": [
+      "管家不讀取，並告訴使用者原因。",
+      "結束 use case。"
+     ],
+     "scenario": "不讀取密碼"
+    }
+   ],
+   "include": []
+  },
+  {
+   "id": "UC-MCP-006",
+   "en": "View session status",
+   "name": "查看 session 狀態",
+   "actor": "User",
+   "pre": "",
+   "post": "使用者知道每個 session 的狀態，沒有東西改變。",
+   "flow": [
+    "使用者詢問現在的狀態。",
+    "系統列出每個 session 是關閉、閒置或正在工作，以及使用的版本。"
+   ],
+   "ok": "列出所有 session",
+   "alt": [
+    {
+     "at": "2.a",
+     "when": "找不到 session 的設定。",
+     "then": [
+      "系統告訴使用者沒有設定。",
+      "結束 use case。"
+     ],
+     "scenario": "沒有設定"
+    }
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  },
+  {
+   "id": "UC-MCP-007",
+   "en": "Update session version",
+   "name": "更新 session 的版本",
+   "actor": "User",
+   "pre": "",
+   "post": "閒置的 session 都使用新版。",
+   "flow": [
+    "使用者要求更新。",
+    "系統安裝新版。",
+    "系統逐一重啟使用舊版的 session（UC-MCP-009）。",
+    "系統通知使用者更新的結果。"
+   ],
+   "ok": "更新並重啟",
+   "alt": [
+    {
+     "at": "2.a",
+     "when": "更新失敗。",
+     "then": [
+      "系統保留舊版，不重啟任何 session，並通知原因。",
+      "結束 use case。"
+     ],
+     "scenario": "更新失敗，全部維持舊版"
+    },
+    {
+     "at": "3.a",
+     "when": "session 超過等待時間還在工作。",
+     "then": [
+      "系統不打斷它，讓它維持舊版。",
+      "回到 Basic Flow 4。"
+     ],
+     "scenario": "正在工作的 session 維持舊版"
+    }
+   ],
+   "include": [
+    "UC-MCP-009"
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  },
+  {
+   "id": "UC-MCP-008",
+   "en": "Close session",
+   "name": "關閉 session",
+   "actor": "User",
+   "pre": "",
+   "post": "session 關閉，對話保留，之後可以接續。",
+   "flow": [
+    "使用者選擇要關閉的 session。",
+    "系統確認它沒有在工作。",
+    "系統保留對話，並關閉 session。",
+    "系統回覆已經關閉。"
+   ],
+   "ok": "session 關閉",
+   "alt": [
+    {
+     "at": "2.a",
+     "when": "session 本來就是關閉的。",
+     "then": [
+      "系統告訴使用者它沒有開啟。",
+      "結束 use case。"
+     ],
+     "scenario": "本來就沒有開"
+    },
+    {
+     "at": "2.b",
+     "when": "session 正在工作。",
+     "then": [
+      "系統不關閉，並詢問使用者要不要強制關閉。",
+      "使用者同意，回到 Basic Flow 3；不同意，結束 use case。"
+     ],
+     "scenario": "正在工作，先詢問使用者"
+    }
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  },
+  {
+   "id": "UC-MCP-009",
+   "en": "Restart session",
+   "name": "重啟 session",
+   "actor": "User",
+   "pre": "",
+   "post": "session 重新開啟，接續原本的對話。",
+   "flow": [
+    "使用者選擇要重啟的 session，可以選全部。",
+    "系統關閉 session（UC-MCP-008）。",
+    "系統開啟 session（UC-MCP-010）。",
+    "系統回覆結果。"
+   ],
+   "ok": "重啟並接續對話",
+   "alt": [
+    {
+     "at": "2.a",
+     "when": "session 正在工作。",
+     "then": [
+      "系統不重啟，工作繼續。",
+      "結束 use case。"
+     ],
+     "scenario": "正在工作，沒有重啟"
+    },
+    {
+     "at": "3.a",
+     "when": "session 沒有成功開啟。",
+     "then": [
+      "系統告訴使用者哪一個沒有開啟和原因。",
+      "結束 use case。"
+     ],
+     "scenario": "重新開啟失敗"
+    }
+   ],
+   "include": [
+    "UC-MCP-008",
+    "UC-MCP-010"
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  },
+  {
+   "id": "UC-MCP-010",
+   "en": "Open session",
+   "name": "開啟 session",
+   "actor": "User",
+   "pre": "",
+   "post": "session 開啟，接續原本的對話，並收得到訊息。",
+   "flow": [
+    "使用者選擇要開啟的 session。",
+    "系統開啟 session，接續原本的對話。",
+    "系統確認它收得到訊息。",
+    "系統回覆已經開啟。"
+   ],
+   "ok": "開啟並接續對話",
+   "alt": [
+    {
+     "at": "1.a",
+     "when": "沒有這個 session。",
+     "then": [
+      "系統列出可以選的 session。",
+      "回到 Basic Flow 1。"
+     ],
+     "scenario": "選了不存在的 session"
+    },
+    {
+     "at": "2.a",
+     "when": "session 已經開啟。",
+     "then": [
+      "系統告訴使用者已經開啟，不開第二個。",
+      "結束 use case。"
+     ],
+     "scenario": "已經開啟"
+    },
+    {
+     "at": "2.b",
+     "when": "找不到原本的對話。",
+     "then": [
+      "系統不開啟，也不自動改用新對話，並告訴使用者。",
+      "結束 use case。"
+     ],
+     "scenario": "找不到原本的對話"
+    },
+    {
+     "at": "3.a",
+     "when": "session 收不到訊息。",
+     "then": [
+      "系統告訴使用者原因，session 保持開啟。",
+      "結束 use case。"
+     ],
+     "scenario": "開啟了但收不到訊息"
+    }
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  },
+  {
+   "id": "UC-MCP-011",
+   "en": "Update skills",
+   "name": "更新 skill",
+   "actor": "User",
+   "pre": "",
+   "post": "所有 session 都能使用新的 skill，不需要重啟。",
+   "flow": [
+    "使用者要求更新 skill。",
+    "系統取得新的內容。",
+    "系統讓所有 session 使用新的 skill，並更新表情。",
+    "系統列出使用中的 skill。"
+   ],
+   "ok": "更新完成",
+   "alt": [
+    {
+     "at": "2.a",
+     "when": "沒有新的內容。",
+     "then": [
+      "系統告訴使用者沒有更新。",
+      "結束 use case。"
+     ],
+     "scenario": "沒有新的內容"
+    },
+    {
+     "at": "2.b",
+     "when": "本機的修改和新的內容衝突。",
+     "then": [
+      "系統保留原本的 skill，並告訴使用者。",
+      "結束 use case。"
+     ],
+     "scenario": "內容衝突，保留原本的 skill"
+    }
+   ],
+   "supporting": [
+    "Manager"
+   ]
+  }
+ ]
+}

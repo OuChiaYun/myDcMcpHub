@@ -37,5 +37,5 @@ foreach ($l in $mine) { if ($l.Name -notin $names) { [IO.Directory]::Delete($l.F
 "In use: $($names -join ', ')"
 # the emojis with which a skill is chosen in Discord; without Python, Pillow or a bot the skills work all the same
 $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
-if (Get-Command python -ErrorAction SilentlyContinue) { & python (Join-Path $PSScriptRoot "skill-emojis.py") --skills $Target 2>&1 | ForEach-Object { "Emojis: $_" } }
+if (Get-Command python -ErrorAction SilentlyContinue) { & python (Join-Path (Split-Path $PSScriptRoot) "python\skill_emojis.py") --skills $Target 2>&1 | ForEach-Object { "Emojis: $_" } }
 $ErrorActionPreference = $old; $global:LASTEXITCODE = 0

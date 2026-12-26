@@ -4,7 +4,7 @@ Type ":sk" anywhere in a message: Discord lists skill_report, skill_use_case ...
 The picture shows metadata.label of the SKILL.md (up to three letters are readable), or the first letters of the name.
 update-skills.ps1 and start-session.ps1 run this program, so a new skill gets its emoji without any other step.
 
-usage: python skill-emojis.py [--mcp <folder with sessions.json>] [--check | --remove]
+usage: python skill_emojis.py [--mcp <folder with sessions.json>] [--check | --remove]
 Only emojis that start with "skill_" and were made by this bot are changed. The bot needs the right "Create Expressions". Needs Pillow.
 """
 import argparse, atexit, base64, glob, io, json, os, re, sys, time, urllib.error, urllib.request

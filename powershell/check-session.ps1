@@ -27,7 +27,7 @@ if ($id) {
 } else { $msg = "Session '$Name' does NOT receive messages: $why. Please look at the computer." }
 $msg
 if (-not $Quiet) {
-    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = Join-Path (Split-Path $PSScriptRoot) "notify\notify-discord.sh"
+    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = Join-Path (Split-Path $PSScriptRoot) "bash\notify-discord.sh"
     if ((Test-Path $bash) -and (Test-Path $notify)) { & $bash ($notify -replace '\\', '/') $msg | Out-Null }
 }
 if ($id) { exit 0 } else { exit 1 }

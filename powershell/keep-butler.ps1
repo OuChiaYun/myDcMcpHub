@@ -4,7 +4,7 @@
 param([string]$Name = "butler", [switch]$Install, [switch]$Remove, [switch]$Reset, [string]$Config)
 $ErrorActionPreference = "Stop"
 if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to myMCP
-$task = "claude-keep-$Name"; $count = Join-Path (Split-Path $Config) "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "session\session.ps1"
+$task = "claude-keep-$Name"; $count = Join-Path (Split-Path $Config) "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "powershell\session.ps1"
 if ($Install) {
     # Runs only while you are signed in to Windows, because a session needs a window.
     $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Name $Name"
@@ -16,7 +16,7 @@ if ($Remove) { Unregister-ScheduledTask -TaskName $task -Confirm:$false; "Remove
 if ($Reset) { Remove-Item -LiteralPath $count -ErrorAction SilentlyContinue; "Counter cleared."; return }
 
 function Send-Note($text) {
-    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = Join-Path (Split-Path $PSScriptRoot) "notify\notify-discord.sh"
+    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = Join-Path (Split-Path $PSScriptRoot) "bash\notify-discord.sh"
     if ((Test-Path $bash) -and (Test-Path $notify)) { & $bash ($notify -replace '\\', '/') $text | Out-Null }
     $text
 }

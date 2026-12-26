@@ -33,16 +33,16 @@
 
 | 使用者說 | 執行 |
 | --- | --- |
-| 現在狀態 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 status` |
-| 開 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 start X` |
-| 關 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 stop X` |
-| 重啟 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 restart X` |
-| 關掉不需要的 terminal | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1`（加 `-Check` 只列出；只會關裡面沒有程式在跑的視窗） |
-| 搬 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 move X` |
-| Claude 有沒有新版 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1 -Check` |
-| 更新 Claude | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1` |
-| skill 有沒有新版 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../skills/update-skills.ps1 -Check` |
-| 更新 skill | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../skills/update-skills.ps1` |
+| 現在狀態 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 status` |
+| 開 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 start X` |
+| 關 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 stop X` |
+| 重啟 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 restart X` |
+| 關掉不需要的 terminal | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/close-terminals.ps1`（加 `-Check` 只列出；只會關裡面沒有程式在跑的視窗） |
+| 搬 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 move X` |
+| Claude 有沒有新版 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/update-sessions.ps1 -Check` |
+| 更新 Claude | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/update-sessions.ps1` |
+| skill 有沒有新版 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/update-skills.ps1 -Check` |
+| 更新 skill | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/update-skills.ps1` |
 
 使用者自己的固定指令（例如 VPN）寫在 `CLAUDE.local.md`。
 
