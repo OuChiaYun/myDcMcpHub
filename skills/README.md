@@ -62,6 +62,24 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 - 照平常的方式說話，Claude Code 會依 `description` 判斷是否使用。
 - 要確定有使用時，輸入 `/my-skill`，或直接說「使用 my-skill」。
 
+## 在 Discord 打字時選 skill
+
+每個 skill 可以有一個伺服器表情。在訊息的任何位置輸入 `:sk`，Discord 就會列出所有 skill，選了再繼續打字：
+
+```powershell
+python .\skills\skill-emojis.py --state ..\mcp\my-project --channel <頻道 ID>             # 新增 skill 後再執行一次
+python .\skills\skill-emojis.py --state ..\mcp\my-project --channel <頻道 ID> --remove    # 全部移除
+```
+
+Session 收到的是 `<:skill_my_skill:ID>`，名稱在裡面，不需要修改外掛。表情上的字寫在 `SKILL.md` 開頭：
+
+```yaml
+metadata:
+  label: 報告
+```
+
+需要 Python 套件 `Pillow`，bot 要有 `Create Expressions` 權限。
+
 ## 注意
 
 - Skill 中的程式會在你的電腦上執行，只安裝信任的 repository。
