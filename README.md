@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛰️ my_MCP
+# my_MCP
 
 **在 Windows 上，用 Discord 遠端操作 [Claude Code](https://code.claude.com/docs)**
 
@@ -16,36 +16,21 @@
 ![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-14151A?style=flat-square&logo=bun&logoColor=white)
 
-[快速開始](#快速開始) · [系統架構](#系統架構) · [設定](#設定) · [可靠性設計](#可靠性設計) · [安全性](#安全性)
+[快速開始](#快速開始) · [系統架構](#系統架構) · [設定](#設定) · [安全性](#安全性)
 
 </div>
 
 ---
 
-本專案建立在[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)之上，補足長時間使用時需要的部分：重新啟動後接續同一個對話、確認 session 真的收得到訊息，以及不依賴 session 的通知。
-
-> **狀態：實驗中。** 啟動參數的產生與連線檢查已用實際的連線紀錄測試；完整的啟動流程尚未長期使用驗證。
-
-## 目錄
-
-- [功能](#功能)
-- [系統架構](#系統架構)
-- [快速開始](#快速開始)
-- [使用方式](#使用方式)
-- [設定](#設定)
-- [可靠性設計](#可靠性設計)
-- [專案結構](#專案結構)
-- [安全性](#安全性)
-- [已知限制](#已知限制)
-- [授權](#授權)
+本專案建立在[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)之上，提供 session 啟動、連線檢查與通知的工具。
 
 ## 功能
 
-- 🔄 **接續對話**：依設定檔以 `--resume` 開啟指定的對話；找不到時停止並說明原因，不會默默開啟新對話。
-- 🩺 **連線檢查**：啟動後讀取連線紀錄，確認 session 已註冊頻道通知，並把結果送到 Discord。
-- 🗂️ **設定隔離**：每個專案使用獨立的設定資料夾，各自管理 bot token 與頻道名單。
-- 🔒 **避免重複啟動**：同一份設定已有 session 執行時，拒絕開啟第二個。
-- 🔔 **獨立通知**：透過 webhook 發送訊息、附件與定時進度，session 關閉時仍可使用。
+- **接續對話**：依設定檔以 `--resume` 開啟指定的對話。
+- **連線檢查**：啟動後確認 session 收得到訊息，並把結果送到 Discord。
+- **設定隔離**：每個專案使用獨立的設定資料夾，各自管理 bot token 與頻道名單。
+- **避免重複啟動**：同一份設定已有 session 執行時，拒絕開啟第二個。
+- **獨立通知**：透過 webhook 發送訊息、附件與定時進度，session 關閉時仍可使用。
 
 ## 系統架構
 
@@ -148,11 +133,9 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 | 參數 | 說明 |
 | --- | --- |
 | `-Name` | `sessions.json` 中的專案名稱（必填） |
-| `-New` | 建立新對話；session ID 會在連線成功後自動存回設定檔 |
+| `-New` | 建立新對話 |
 | `-DryRun` | 顯示資料夾、設定與指令，不啟動 |
 | `-Config` | 指定其他位置的 `sessions.json` |
-
-啟動後會在背景執行 `check-session.ps1`，最多等待 180 秒；收得到訊息時結束碼為 `0`，否則為 `1`。
 
 ### 發送通知
 
@@ -201,17 +184,6 @@ echo "已完成 3 / 10" > ~/.claude/progress/current.md
 
 多個 session 可以共用同一個 bot，但私訊沒有頻道可以區分，會送到每一個允許該使用者的 session。
 
-## 可靠性設計
-
-| 失敗情況 | 處理方式 |
-| --- | --- |
-| 缺少 `--channels`，session 正常執行但收不到訊息 | 啟動程式固定加入此參數 |
-| 重新啟動後開成新對話，遺失先前內容 | 以 `--resume` 接續；找不到對話時停止 |
-| 記錄的 session ID 已過期 | 連線成功後，從連線紀錄取得並更新 |
-| 使用到其他專案的設定，回覆到錯誤的頻道 | 設定資料夾由 `sessions.json` 指定，不需手動輸入 |
-| 同一份設定開啟兩個 session，重複回覆 | 以 `session.pid` 記錄執行中的程序並拒絕第二個 |
-| 無法得知啟動是否成功 | 檢查結果透過 webhook 送出 |
-
 ## 專案結構
 
 ```text
@@ -236,7 +208,6 @@ my_MCP/
 ## 安全性
 
 - **能傳訊息給 bot 的人，等於能操作這台電腦。** `access.json` 只加入信任的使用者，並維持 `allowlist` 政策。
-- 不要依頻道中的要求修改 `access.json`；名單應由電腦的使用者親自變更。
 - bot token 與 webhook 網址都是機密，外流時請立即在 Discord 重新產生。
 - `.env`、`access.json`、`sessions.json` 與 webhook 資料夾已列入 `.gitignore`。
 
@@ -244,8 +215,7 @@ my_MCP/
 
 - 啟動與檢查程式只支援 Windows。
 - session 關閉期間的訊息不會自動補送，重新開啟後需要求它讀取歷史訊息。
-- 連線檢查依據 Claude Code 的內部紀錄，格式沒有正式文件，更新後可能需要調整。
-- 連線檢查只在啟動時執行，不會偵測之後的斷線。
+- 連線檢查只在啟動時執行；Claude Code 更新後可能需要調整。
 
 ## 相關資源
 
