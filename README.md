@@ -131,7 +131,6 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
        if (-not (Test-Path "$channels\$d\access.json")) { Copy-Item config\access.example.json "$channels\$d\access.json" }
    }
    if (-not (Test-Path "$channels\sessions.json")) { Copy-Item config\sessions.example.json "$channels\sessions.json" }
-   Copy-Item notify\* "$HOME\.claude\"
    ```
 
 3. 填入每個設定資料夾的 `.env`（bot token）與 `access.json`（使用者與頻道 ID），以及 `sessions.json` 的資料夾。
@@ -197,18 +196,18 @@ command: git push origin feature/a
 在 Git Bash 執行：
 
 ```bash
-~/.claude/notify-discord.sh "建置完成"
-~/.claude/notify-discord.sh "測試報告" report.pdf
+notify/notify-discord.sh "建置完成"
+notify/notify-discord.sh "測試報告" report.pdf
 ```
 
-超過 Discord 長度上限的訊息會自動分段。
+超過 Discord 長度上限的訊息會自動分段。要加上自己的內容（例如頁尾）時，寫一個 `~/.claude/notify_extra.py`，可用的函式請見 `notify_discord.py` 開頭的說明。
 
 ### 定時回報進度
 
 ```bash
 echo "已完成 3 / 10" > ~/.claude/progress/current.md
-~/.claude/progress-heartbeat.sh start    # 預設每 20 分鐘送出一次
-~/.claude/progress-heartbeat.sh stop
+notify/progress-heartbeat.sh start    # 預設每 20 分鐘送出一次
+notify/progress-heartbeat.sh stop
 ```
 
 第一次使用前先建立 `~/.claude/progress/`。間隔可用環境變數 `INTERVAL`（秒）調整；要送到不同的頻道時，把 webhook 網址存成 `~/.claude/discord_webhooks/_progress.txt`。

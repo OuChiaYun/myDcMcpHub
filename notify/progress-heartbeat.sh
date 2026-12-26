@@ -3,6 +3,7 @@
 # 用法：progress-heartbeat.sh start | stop | status
 # Claude 跑長工作時把目前進度寫進 ~/.claude/progress/current.md；
 # 檔案存在才發；工作結束 Claude 刪掉檔案（或 stop）就不再發。
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DIR="$HOME/.claude/progress"; CUR="$DIR/current.md"; PID="$DIR/heartbeat.pid"
 ROOT="${PROGRESS_ROOT:-$PWD}"; INTERVAL=${INTERVAL:-1200}
 case "$1" in
@@ -14,7 +15,7 @@ case "$1" in
         [ -f "$CUR" ] || continue
         age=$(( $(date +%s) - $(stat -c %Y "$CUR") ))
         body=$(cat "$CUR")
-        DISCORD_WEBHOOK_FILE=_progress.txt bash "$HOME/.claude/notify-discord.sh" "## 🔄 【進度】每 $((INTERVAL/60)) 分鐘自動回報
+        DISCORD_WEBHOOK_FILE=_progress.txt bash "$HERE/notify-discord.sh" "## 🔄 【進度】每 $((INTERVAL/60)) 分鐘自動回報
 ${body}
 
 > 這份進度 $((age/60)) 分鐘前更新" >/dev/null 2>&1

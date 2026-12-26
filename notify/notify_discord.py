@@ -6,8 +6,9 @@ Usage: python -I notify_discord.py [-q QUESTION | --qfile FILE] (MSGFILE | -) [A
 - Layout: ======, timestamp + project, (user's original question), body, ======
 - Bodies over Discord's 2000-char limit are split on line boundaries; an open ``` block is closed and reopened.
 - Attachments (max 10, 10 MB each) go on the last message.
+- Optional own additions: ~/.claude/notify_extra.py with start(), footer() -> str and finish(post, project, title)
 """
-import json, os, subprocess, sys, time, uuid, urllib.request, mimetypes
+import importlib.util, json, os, subprocess, sys, time, uuid, urllib.request, mimetypes
 from datetime import datetime
 
 LIMIT = 1750
@@ -34,6 +35,20 @@ def webhook(proj):
         if os.path.isfile(p):
             return open(p, encoding='utf-8').read().strip()
     return None
+
+
+def extra(name, *args):
+    """Calls a function of ~/.claude/notify_extra.py, if there is one. A failure there never stops the message."""
+    p = os.path.join(os.path.expanduser('~'), '.claude', 'notify_extra.py')
+    if not os.path.isfile(p):
+        return ''
+    try:
+        spec = importlib.util.spec_from_file_location('notify_extra', p)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return getattr(m, name)(*args) or '' if hasattr(m, name) else ''
+    except Exception as e:
+        print(f'notify_extra.{name}: {type(e).__name__}: {e}', file=sys.stderr)
+        return ''
 
 
 def split(text):
@@ -89,6 +104,7 @@ def main(argv):
     body = sys.stdin.buffer.read().decode('utf-8') if argv[0] == '-' else open(argv[0], encoding='utf-8').read()
     files = [f for f in argv[1:] if os.path.isfile(f) or print(f'skip (not found): {f}', file=sys.stderr)]
     proj = project_name()
+    extra('start')
     url = webhook(proj)
     if not url:
         print(f'no webhook for project {proj!r}', file=sys.stderr); return 0
@@ -103,7 +119,7 @@ def main(argv):
     head = f'{SEP}\n{bar}\n# {title}\n🕒 `{datetime.now():%Y-%m-%d %H:%M}`｜{proj}\n\n'
     if q:
         head += '💬 **你的問題**\n' + '\n'.join('> ' + l for l in q.strip().split('\n')) + '\n\n'
-    text = head + body + f'\n{bar}\n{SEP}'
+    text = head + body + extra('footer') + f'\n{bar}\n{SEP}'
     chunks = split(text)
     if len(chunks) > 1:
         n = len(chunks)
@@ -114,6 +130,7 @@ def main(argv):
         print(st, flush=True)
         if i < len(chunks) - 1:
             time.sleep(0.6)
+    extra('finish', post, proj, title)
     return 0
 
 

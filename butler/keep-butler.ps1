@@ -15,7 +15,7 @@ if ($Remove) { Unregister-ScheduledTask -TaskName $task -Confirm:$false; "Remove
 if ($Reset) { Remove-Item -LiteralPath $count -ErrorAction SilentlyContinue; "Counter cleared."; return }
 
 function Send-Note($text) {
-    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = "$HOME\.claude\notify-discord.sh"
+    $bash = "C:\Program Files\Git\bin\bash.exe"; $notify = Join-Path (Split-Path $PSScriptRoot) "notify\notify-discord.sh"
     if ((Test-Path $bash) -and (Test-Path $notify)) { & $bash ($notify -replace '\\', '/') $text | Out-Null }
     $text
 }
