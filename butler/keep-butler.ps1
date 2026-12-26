@@ -1,9 +1,10 @@
 # Opens the butler session again when it is closed. No AI, no token use. Meant to run every 5 minutes.
 # After 3 failures in a row it stops trying and tells you once; "keep-butler.ps1 -Reset" lets it try again.
 # usage: keep-butler.ps1 [-Name butler] | -Install | -Remove | -Reset
-param([string]$Name = "butler", [switch]$Install, [switch]$Remove, [switch]$Reset, [string]$Config = "$HOME\.claude\channels\sessions.json")
+param([string]$Name = "butler", [switch]$Install, [switch]$Remove, [switch]$Reset, [string]$Config)
 $ErrorActionPreference = "Stop"
-$task = "claude-keep-$Name"; $count = "$HOME\.claude\channels\$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "session\session.ps1"
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
+$task = "claude-keep-$Name"; $count = Join-Path (Split-Path $Config) "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "session\session.ps1"
 if ($Install) {
     # Runs only while you are signed in to Windows, because a session needs a window.
     $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Name $Name"

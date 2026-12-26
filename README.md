@@ -125,13 +125,13 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
    git clone https://github.com/OuChiaYun/my_MCP.git
    Set-Location my_MCP
 
-   $channels = "$HOME\.claude\channels"
-   New-Item -ItemType Directory -Force "$channels\discord-butler", "$channels\discord-my-project", "$HOME\.claude\discord_webhooks" | Out-Null
-   foreach ($d in "discord-butler", "discord-my-project") {
-       if (-not (Test-Path "$channels\$d\.env"))        { Copy-Item config\env.example "$channels\$d\.env" }
-       if (-not (Test-Path "$channels\$d\access.json")) { Copy-Item config\access.example.json "$channels\$d\access.json" }
+   $mcp = "..\mcp"        # 所有 session 的 MCP 資料，放在 my_MCP 旁邊，不在 repository 裡
+   New-Item -ItemType Directory -Force "$mcp\butler", "$mcp\my-project", "$HOME\.claude\discord_webhooks" | Out-Null
+   foreach ($d in "butler", "my-project") {
+       if (-not (Test-Path "$mcp\$d\.env"))        { Copy-Item config\env.example "$mcp\$d\.env" }
+       if (-not (Test-Path "$mcp\$d\access.json")) { Copy-Item config\access.example.json "$mcp\$d\access.json" }
    }
-   if (-not (Test-Path "$channels\sessions.json")) { Copy-Item config\sessions.example.json "$channels\sessions.json" }
+   if (-not (Test-Path "$mcp\sessions.json")) { Copy-Item config\sessions.example.json "$mcp\sessions.json" }
    ```
 
 3. 填入每個設定資料夾的 `.env`（bot token）與 `access.json`（使用者與頻道 ID），以及 `sessions.json` 的資料夾。
@@ -227,18 +227,30 @@ notify/progress-heartbeat.sh stop
 
 ## 設定
 
+所有 session 的 MCP 資料集中在 `my_MCP` 旁邊的 `mcp` 資料夾：
+
+```text
+mcp/
+├── sessions.json        總表：每個 session 的專案、設定資料夾與對話
+├── butler/
+│   ├── .env             bot token
+│   ├── access.json      允許的使用者與頻道
+│   └── inbox/           收到的附件
+└── my-project/
+```
+
 ### `sessions.json`
 
 ```json
 {
   "butler": {
     "folder": "C:\\path\\to\\my_MCP\\butler",
-    "stateDir": "discord-butler",
+    "stateDir": "butler",
     "sessionId": ""
   },
   "my-project": {
     "folder": "C:\\path\\to\\project",
-    "stateDir": "discord-my-project",
+    "stateDir": "my-project",
     "sessionId": ""
   }
 }
@@ -247,14 +259,14 @@ notify/progress-heartbeat.sh stop
 | 欄位 | 說明 |
 | --- | --- |
 | `folder` | 專案資料夾 |
-| `stateDir` | `~/.claude/channels/` 下的設定資料夾，內含 `.env` 與 `access.json` |
+| `stateDir` | `mcp` 下的設定資料夾，內含 `.env` 與 `access.json`；也可以寫完整路徑 |
 | `sessionId` | 要接續的對話；由連線檢查自動更新 |
 
 ### 多個 session
 
 每個 session 使用不同的 `stateDir`，並在各自的 `access.json` 只列出自己的頻道；不在名單上的頻道訊息會被忽略。
 
-建議讓預設的 `~/.claude/channels/discord` 保持空白。未指定設定的 session 會因為沒有 token 而無法連線，不會誤用其他 session 的頻道。
+建議讓外掛預設的位置 `~/.claude/channels/discord` 保持空白。未指定設定的 session 會因為沒有 token 而無法連線，不會誤用其他 session 的頻道。
 
 多個 session 可以共用同一個 bot，但私訊會送到每一個允許該使用者的 session，因此建議只在頻道對話，私訊用於權限詢問。
 

@@ -11,6 +11,8 @@
     ],
     "deny": [
       "Read(~/.claude/channels/**)",
+      "Read(../../mcp/**)",
+      "Edit(../../mcp/**)",
       "Edit(~/.claude/channels/**)",
       "Write",
       "NotebookEdit"

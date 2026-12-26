@@ -2,9 +2,10 @@
 # It runs on its own, outside every session, because a session cannot restart itself. The butler comes last.
 # A session that is working is not interrupted: it is restarted when it is finished, or left alone after -WaitMinutes.
 # usage: update-sessions.ps1 [-Check] [-WaitMinutes 60]     -Check: only show which sessions are old
-param([switch]$Check, [int]$WaitMinutes = 60, [string]$Last = "butler", [switch]$Here, [string]$Config = "$HOME\.claude\channels\sessions.json", [int]$Every = 15)
+param([switch]$Check, [int]$WaitMinutes = 60, [string]$Last = "butler", [switch]$Here, [string]$Config, [int]$Every = 15)
 $ErrorActionPreference = "Stop"
-$log = "$HOME\.claude\channels\update.log"; $session = Join-Path $PSScriptRoot "session.ps1"
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
+$log = Join-Path (Split-Path $Config) "update.log"; $session = Join-Path $PSScriptRoot "session.ps1"
 function Write-Line($text) { $text; Add-Content -LiteralPath $log -Value "$(Get-Date -Format 'MM-dd HH:mm:ss') $text" -Encoding UTF8 }
 function Send-Note($text) {
     Write-Line $text

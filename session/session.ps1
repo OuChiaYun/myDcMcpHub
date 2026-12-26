@@ -1,8 +1,9 @@
 # Opens, closes and lists the sessions of sessions.json.
 # usage: session.ps1 status
 #        session.ps1 start|stop|restart <name> [-Force]     -Force: also close a session that is working
-param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart")][string]$Action, [string]$Name, [switch]$Force, [string]$Config = "$HOME\.claude\channels\sessions.json", [string]$Running = "$HOME\.claude\sessions")
+param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart")][string]$Action, [string]$Name, [switch]$Force, [string]$Config, [string]$Running = "$HOME\.claude\sessions")
 $ErrorActionPreference = "Stop"
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
 $all = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 

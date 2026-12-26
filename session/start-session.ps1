@@ -4,13 +4,14 @@
 #   -New     start a new conversation (needed the first time)
 #   -DryRun  only show what would be started
 #   -NoCheck do not check the connection afterwards
-param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [switch]$NoCheck, [string]$Config = "$HOME\.claude\channels\sessions.json")
+param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [switch]$NoCheck, [string]$Config)
 $ErrorActionPreference = "Stop"
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
 $s = (Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json).$Name
 if (-not $s) { throw "'$Name' is not in $Config" }
 if (-not (Test-Path -LiteralPath $s.folder)) { throw "No such folder: $($s.folder)" }
-$state = Join-Path "$HOME\.claude\channels" $s.stateDir
+$state = if ([IO.Path]::IsPathRooted($s.stateDir)) { $s.stateDir } else { Join-Path (Split-Path $Config) $s.stateDir }
 if (-not (Test-Path -LiteralPath (Join-Path $state ".env"))) { throw "No bot settings in $state" }
 
 # Two sessions with the same bot answer in each other's channels: refuse the second one.
