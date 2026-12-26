@@ -11,3 +11,6 @@ approved/
 *.pid
 node_modules/
 __pycache__/
+butler/CLAUDE.local.md
+*.failures
+*.pid

@@ -1,7 +1,12 @@
 {
+  "butler": {
+    "folder": "C:\\path\\to\\my_MCP\\butler",
+    "stateDir": "discord-butler",
+    "sessionId": ""
+  },
   "my-project": {
     "folder": "C:\\path\\to\\project",
-    "stateDir": "discord",
+    "stateDir": "discord-my-project",
     "sessionId": ""
   }
 }

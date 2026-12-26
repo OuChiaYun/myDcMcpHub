@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 status)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 start *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../skills/update-skills.ps1 -Check)",
+      "mcp__plugin_discord_discord__reply",
+      "mcp__plugin_discord_discord__react",
+      "mcp__plugin_discord_discord__fetch_messages"
+    ],
+    "deny": [
+      "Read(~/.claude/channels/**)",
+      "Edit(~/.claude/channels/**)",
+      "Write",
+      "NotebookEdit"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+# Opens, closes and lists the sessions of sessions.json.
+# usage: session.ps1 status
+#        session.ps1 start|stop|restart <name> [-Force]     -Force: also close a session that is working
+param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart")][string]$Action, [string]$Name, [switch]$Force, [string]$Config = "$HOME\.claude\channels\sessions.json", [string]$Running = "$HOME\.claude\sessions")
+$ErrorActionPreference = "Stop"
+if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
+$all = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+
+# Claude Code keeps one file per open session: process, conversation, folder, busy or idle.
+function Find-Session($s) {
+    foreach ($f in Get-ChildItem -LiteralPath $Running -Filter *.json -ErrorAction SilentlyContinue) {
+        $r = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($r.kind -ne "interactive" -or $r.cwd -ne $s.folder) { continue }
+        $p = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$r.pid)"
+        # only sessions that listen to Discord; another window in the same folder is left alone
+        if ($p -and $p.Name -eq "claude.exe" -and $p.CommandLine -match "--channels") { return [pscustomobject]@{ Id = $p.ProcessId; Parent = $p.ParentProcessId; Status = $r.status; Session = $r.sessionId } }
+    }
+}
+function Close-Session($n) {
+    $o = Find-Session $all.$n
+    if (-not $o) { "$n is not open."; return }
+    if ($o.Status -ne "idle" -and -not $Force) { throw "$n is working ($($o.Status)). Ask the user, then use -Force." }
+    $all.$n.sessionId = $o.Session; [IO.File]::WriteAllText($Config, ($all | ConvertTo-Json -Depth 5))    # to continue it later
+    Stop-Process -Id $o.Id -Force -Confirm:$false
+    for ($i = 0; $i -lt 20 -and (Get-Process -Id $o.Id -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+    if (Get-Process -Id $o.Id -ErrorAction SilentlyContinue) { throw "$n did not close (process $($o.Id))" }
+    "$n is closed."
+}
+function Open-Session($n) {
+    $o = Find-Session $all.$n
+    if ($o) { "$n is open already (process $($o.Id), $($o.Status))."; return }
+    $start = Join-Path $PSScriptRoot "start-session.ps1"; $new = if ($all.$n.sessionId) { @{} } else { @{ New = $true } }
+    & $start -Name $n -Config $Config -DryRun @new | Out-Null       # wrong settings stop here, before a window opens
+    $since = (Get-Date).ToUniversalTime().ToString("o")
+    Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$start`" -Name `"$n`" -Config `"$Config`" -NoCheck $(if ($new.New) { '-New' })"
+    & (Join-Path $PSScriptRoot "check-session.ps1") -Name $n -Since $since -Config $Config -Quiet
+    if ($LASTEXITCODE) { exit 1 }
+}
+if ($Action -eq "status") {
+    foreach ($n in $all.PSObject.Properties.Name) { $o = Find-Session $all.$n; if ($o) { "{0}: open, {1} (process {2})" -f $n, $o.Status, $o.Id } else { "${n}: closed" } }
+    return
+}
+if (-not $Name -or $Name -notin $all.PSObject.Properties.Name) { throw "Unknown session '$Name'. Known: $($all.PSObject.Properties.Name -join ', ')" }
+if ($Action -in "stop", "restart") { Close-Session $Name }
+if ($Action -in "start", "restart") { Open-Session $Name }

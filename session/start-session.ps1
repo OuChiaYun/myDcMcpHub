@@ -1,8 +1,10 @@
 # Opens the Claude Code session of one project and continues the same conversation.
-# usage: start-session.ps1 -Name <name in sessions.json> [-New] [-DryRun]
+# It runs in the current window. session.ps1 opens a new window for it.
+# usage: start-session.ps1 -Name <name in sessions.json> [-New] [-DryRun] [-NoCheck]
 #   -New     start a new conversation (needed the first time)
 #   -DryRun  only show what would be started
-param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [string]$Config = "$HOME\.claude\channels\sessions.json")
+#   -NoCheck do not check the connection afterwards
+param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [switch]$NoCheck, [string]$Config = "$HOME\.claude\channels\sessions.json")
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
 $s = (Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json).$Name
@@ -29,8 +31,15 @@ if (-not $New) {
 if ($DryRun) { "folder:  $($s.folder)"; "bot:     $state"; "command: claude $($run -join ' ')"; return }
 
 Set-Content -LiteralPath $lock -Value $PID
-$check = Join-Path $PSScriptRoot "check-session.ps1"; $since = (Get-Date).ToUniversalTime().ToString("o")
-Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$check`" -Name `"$Name`" -Since $since -Config `"$Config`""
+if (-not $NoCheck) {
+    $check = Join-Path $PSScriptRoot "check-session.ps1"; $since = (Get-Date).ToUniversalTime().ToString("o")
+    Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$check`" -Name `"$Name`" -Since $since -Config `"$Config`""
+}
+# Opened by another session, this one would inherit its identity and its bot: keep only the user's own variables.
+Get-ChildItem env: | Where-Object { $_.Name -match '^(CLAUDE|DISCORD_|AI_AGENT$)' } | ForEach-Object {
+    $own = [Environment]::GetEnvironmentVariable($_.Name, "User"); if (-not $own) { $own = [Environment]::GetEnvironmentVariable($_.Name, "Machine") }
+    if ($own) { Set-Item "env:$($_.Name)" $own } else { Remove-Item "env:$($_.Name)" }
+}
 $env:DISCORD_STATE_DIR = $state
 $host.UI.RawUI.WindowTitle = "Claude Code - Discord - $Name (do not close)"
 Set-Location -LiteralPath $s.folder
