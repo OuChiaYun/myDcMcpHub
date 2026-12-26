@@ -38,15 +38,36 @@
 
 ```mermaid
 flowchart LR
-    D[Discord] <--> B[管家 session]
-    D <--> P1[專案 A session]
-    D <--> P2[專案 B session]
-    K[keep-butler.ps1] -->|保持開啟| B
-    B -->|session.ps1| P1
-    B -->|session.ps1| P2
-    B -->|update-skills.ps1| S["~/.claude/skills"]
-    G[Skill repository] -->|連結| S
-    S -.-> B & P1 & P2
+    D[Discord]
+    subgraph S1[管家]
+        M1[MCP server] <--> B[session]
+        M1 -.->|讀取設定| F1[(mcp/butler)]
+    end
+    subgraph S2[專案 A]
+        M2[MCP server] <--> P1[session]
+        M2 -.->|讀取設定| F2[(mcp/project-a)]
+    end
+    subgraph S3[專案 B]
+        M3[MCP server] <--> P2[session]
+        M3 -.->|讀取設定| F3[(mcp/project-b)]
+    end
+    D <--> M1
+    D <--> M2
+    D <--> M3
+```
+
+**每個 session 都有自己的一套 MCP**：自己的 MCP server，加上 `mcp` 資料夾裡自己的設定（bot token、頻道名單、收到的附件）。MCP server 的程式只有一份，由官方外掛提供；開啟 session 時各自執行一個，並讀取自己的設定，所以每個 session 只處理自己名單上的頻道。管家另外負責開啟、關閉和重啟其他 session。
+
+`mcp` 放在 `myMCP` 的外面，因為裡面有 token，不能推上 GitHub：
+
+```text
+<你的資料夾>/
+├── mcp/                 每個 session 的設定，只留在自己的電腦
+│   ├── sessions.json    總表：有哪些 session、各用哪個設定
+│   ├── butler/          管家的 token、名單、附件
+│   ├── project-a/
+│   └── project-b/
+└── myMCP/               本專案：開關 session、更新、通知的程式
 ```
 
 ### 每個角色能做什麼
