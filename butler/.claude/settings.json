@@ -3,6 +3,7 @@
     "allow": [
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 status)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 start *)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1 -Check)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1 -Check)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../skills/update-skills.ps1 -Check)",
       "mcp__plugin_discord_discord__reply",

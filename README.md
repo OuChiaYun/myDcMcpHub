@@ -297,6 +297,7 @@ my_MCP/
 │   ├── session.ps1               開啟、關閉、重啟、狀態
 │   ├── start-session.ps1         在目前的視窗啟動
 │   ├── update-sessions.ps1       更新 Claude Code 並重啟所有 session
+│   ├── close-terminals.ps1       關閉沒有程式在跑的 terminal
 │   ├── check-session.ps1         確認收得到訊息
 │   └── permission_text.py        完整的權限詢問
 ├── skills/

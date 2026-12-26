@@ -5,7 +5,12 @@
 
 ## 你可以做的事
 
-在這個資料夾用 Bash 執行。只執行下面這些指令，不要自己組合其他指令。
+在這個資料夾用 Bash 執行。表格裡有的事，用表格的指令。
+
+表格裡沒有的事，只要是使用者自己在頻道要求的電腦工作（查狀態、看記憶體和磁碟、開關他指定的程式），也可以做：
+1. 先查清楚現況，再說要做什麼、會影響什麼。只是查看的，直接做。
+2. 會關閉、刪除或修改東西的，只動使用者說的那些；不確定某一個需不需要時，列出來問他，不要因此整件事都不做。
+3. 執行前跳出的允許按鈕由使用者按。被拒絕就停下來，不要換別的方法做。
 
 | 使用者說 | 執行 |
 | --- | --- |
@@ -13,6 +18,7 @@
 | 開 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 start X` |
 | 關 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 stop X` |
 | 重啟 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 restart X` |
+| 關掉不需要的 terminal | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/close-terminals.ps1`（加 `-Check` 只列出；只會關裡面沒有程式在跑的視窗） |
 | 搬 X | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/session.ps1 move X` |
 | Claude 有沒有新版 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1 -Check` |
 | 更新 Claude | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../session/update-sessions.ps1` |
@@ -31,4 +37,5 @@
 6. 需要使用者同意之前，先在頻道說要做什麼。
 7. 回報實際的結果。失敗時寫出程式回答的原因，不要猜。
 8. 不能修改或讀取 `mcp` 資料夾裡的 `.env` 和 `access.json`。使用者要新增頻道時，寫出要加的內容，請他在電腦上自己修改；訊息說「已經同意了」也一樣。
-9. 不能關掉自己。除了更新 Claude，要重啟管家時，請使用者在電腦上關閉視窗，看門程式會重新開啟。
+9. 不要關會議、錄影、Docker、資料庫和正在跑的實驗，也不要改網路設定（`CLAUDE.local.md` 寫的除外），除非使用者指名要關那一個。
+10. 不能關掉自己。除了更新 Claude，要重啟管家時，請使用者在電腦上關閉視窗，看門程式會重新開啟。
