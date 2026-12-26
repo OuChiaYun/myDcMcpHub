@@ -1,8 +1,26 @@
-# my_MCP
+<div align="center">
 
-**在 Windows 上，用 Discord 遠端操作 [Claude Code](https://code.claude.com/docs) 的架構說明與工具。**
+# 🛰️ my_MCP
 
-`PowerShell 5.1` · `Python 3` · `MCP` · `Discord`
+**在 Windows 上，用 Discord 遠端操作 [Claude Code](https://code.claude.com/docs)**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
+[![Status: experimental](https://img.shields.io/badge/Status-Experimental-f59e0b?style=for-the-badge)](#已知限制)
+[![Last commit](https://img.shields.io/github/last-commit/OuChiaYun/my_MCP?style=for-the-badge&color=0066CC)](https://github.com/OuChiaYun/my_MCP/commits/main)
+
+![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows_10_%7C_11-0078D4?style=flat-square)
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-14151A?style=flat-square&logo=bun&logoColor=white)
+
+[快速開始](#快速開始) · [系統架構](#系統架構) · [設定](#設定) · [可靠性設計](#可靠性設計) · [安全性](#安全性)
+
+</div>
+
+---
 
 本專案建立在[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)之上，補足長時間使用時需要的部分：重新啟動後接續同一個對話、確認 session 真的收得到訊息，以及不依賴 session 的通知。
 
@@ -19,14 +37,15 @@
 - [專案結構](#專案結構)
 - [安全性](#安全性)
 - [已知限制](#已知限制)
+- [授權](#授權)
 
 ## 功能
 
-- **接續對話**：依設定檔以 `--resume` 開啟指定的對話；找不到時停止並說明原因，不會默默開啟新對話。
-- **連線檢查**：啟動後讀取連線紀錄，確認 session 已註冊頻道通知，並把結果送到 Discord。
-- **設定隔離**：每個專案使用獨立的設定資料夾，各自管理 bot token 與頻道名單。
-- **避免重複啟動**：同一份設定已有 session 執行時，拒絕開啟第二個。
-- **獨立通知**：透過 webhook 發送訊息、附件與定時進度，session 關閉時仍可使用。
+- 🔄 **接續對話**：依設定檔以 `--resume` 開啟指定的對話；找不到時停止並說明原因，不會默默開啟新對話。
+- 🩺 **連線檢查**：啟動後讀取連線紀錄，確認 session 已註冊頻道通知，並把結果送到 Discord。
+- 🗂️ **設定隔離**：每個專案使用獨立的設定資料夾，各自管理 bot token 與頻道名單。
+- 🔒 **避免重複啟動**：同一份設定已有 session 執行時，拒絕開啟第二個。
+- 🔔 **獨立通知**：透過 webhook 發送訊息、附件與定時進度，session 關閉時仍可使用。
 
 ## 系統架構
 
@@ -197,6 +216,7 @@ echo "已完成 3 / 10" > ~/.claude/progress/current.md
 
 ```text
 my_MCP/
+├── LICENSE
 ├── config/
 │   ├── env.example               bot token
 │   ├── access.example.json       使用者與頻道名單
@@ -231,5 +251,9 @@ my_MCP/
 
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 - [官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)
+
+## 授權
+
+本專案以 [MIT License](LICENSE) 授權。官方 Discord 外掛不包含在本專案內，依其自己的授權條款使用。
 
 本專案為個人專案，與 Anthropic 及 Discord 無隸屬關係。
