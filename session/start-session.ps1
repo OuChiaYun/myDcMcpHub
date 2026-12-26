@@ -51,6 +51,8 @@ Get-ChildItem env: | Where-Object { $_.Name -match '^(CLAUDE|DISCORD_|AI_AGENT$)
     if ($own) { Set-Item "env:$($_.Name)" $own } else { Remove-Item "env:$($_.Name)" }
 }
 $env:DISCORD_STATE_DIR = $state
+# a new skill gets its emoji (choose a skill while typing in Discord); in the background, the session does not wait for it
+if (Get-Command python -ErrorAction SilentlyContinue) { Start-Process python -WindowStyle Hidden -ArgumentList "`"$(Join-Path (Split-Path $PSScriptRoot) 'skills\skill-emojis.py')`" --mcp `"$(Split-Path $Config)`"" }
 # A Claude Code opened without bot settings fails to start the Discord server, and that failure is remembered for all sessions for a while. Forget it.
 $failed = "$HOME\.claude\mcp-needs-auth-cache.json"
 if (Test-Path -LiteralPath $failed) {

@@ -67,15 +67,17 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 每個 skill 可以有一個伺服器表情。在訊息的任何位置輸入 `:sk`，Discord 就會列出所有 skill，選了再繼續打字：
 
 ```powershell
-python .\skills\skill-emojis.py --state ..\mcp\my-project --channel <頻道 ID>             # 新增 skill 後再執行一次
-python .\skills\skill-emojis.py --state ..\mcp\my-project --channel <頻道 ID> --remove    # 全部移除
+python .\skills\skill-emojis.py             # 新增、重畫、移除，讓表情和 skill 一致
+python .\skills\skill-emojis.py --remove    # 全部移除
 ```
+
+`update-skills.ps1` 和開啟 session 時都會自動執行，新增的 skill 不需要另外設定。
 
 Session 收到的是 `<:skill_my_skill:ID>`，名稱在裡面，不需要修改外掛。表情上的字寫在 `SKILL.md` 開頭：
 
 ```yaml
 metadata:
-  label: 報告
+  label: RPT
 ```
 
 需要 Python 套件 `Pillow`，bot 要有 `Create Expressions` 權限。

@@ -35,3 +35,7 @@ New-Item -ItemType Directory -Force $Target | Out-Null
 foreach ($n in $names) { if ($n -notin $mine.Name) { New-Item -ItemType Junction -Path (Join-Path $Target $n) -Target (Join-Path $folder $n) | Out-Null } }
 foreach ($l in $mine) { if ($l.Name -notin $names) { [IO.Directory]::Delete($l.FullName, $false); "Removed the link: $($l.Name)" } }      # only the link, never the files
 "In use: $($names -join ', ')"
+# the emojis with which a skill is chosen in Discord; without Python, Pillow or a bot the skills work all the same
+$old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+if (Get-Command python -ErrorAction SilentlyContinue) { & python (Join-Path $PSScriptRoot "skill-emojis.py") --skills $Target 2>&1 | ForEach-Object { "Emojis: $_" } }
+$ErrorActionPreference = $old; $global:LASTEXITCODE = 0
