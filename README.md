@@ -262,6 +262,20 @@ mcp/
 | `stateDir` | `mcp` 下的設定資料夾，內含 `.env` 與 `access.json`；也可以寫完整路徑 |
 | `sessionId` | 要接續的對話；由連線檢查自動更新 |
 
+### 已讀的表情
+
+Session 收到訊息時，bot 可以先加上一個表情，表示已經看到。每個專案寫在自己的 `.claude/settings.local.json`（或共用的 `.claude/settings.json`）：
+
+```json
+{
+  "env": {
+    "DISCORD_ACK_REACTION": "👍"
+  }
+}
+```
+
+用 `session.ps1` 開啟或重啟時生效。空字串表示關閉；沒有寫就保留 `access.json` 原本的 `ackReaction`；自訂表情寫成 `<:名稱:ID>`。
+
 ### 多個 session
 
 每個 session 使用不同的 `stateDir`，並在各自的 `access.json` 只列出自己的頻道；不在名單上的頻道訊息會被忽略。

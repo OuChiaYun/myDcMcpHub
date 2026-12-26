@@ -32,6 +32,15 @@ if (-not $New) {
 if ($DryRun) { "folder:  $($s.folder)"; "bot:     $state"; "command: claude $($run -join ' ')"; return }
 
 Set-Content -LiteralPath $lock -Value $PID
+# The project chooses the emoji for a received message (env.DISCORD_ACK_REACTION in its Claude settings). Only that field of access.json is changed.
+foreach ($f in "settings.local.json", "settings.json") {
+    $p = Join-Path $s.folder ".claude\$f"; if (-not (Test-Path -LiteralPath $p)) { continue }
+    $e = try { (Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json).env.DISCORD_ACK_REACTION } catch { Write-Warning "$p cannot be read: $_" }
+    if ($null -eq $e) { continue }
+    $file = Join-Path $state "access.json"; $a = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($a.ackReaction -cne $e) { $a | Add-Member -NotePropertyName ackReaction -NotePropertyValue "$e" -Force; [IO.File]::WriteAllText($file, ($a | ConvertTo-Json -Depth 10)) }
+    break
+}
 if (-not $NoCheck) {
     $check = Join-Path $PSScriptRoot "check-session.ps1"; $since = (Get-Date).ToUniversalTime().ToString("o")
     Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$check`" -Name `"$Name`" -Since $since -Config `"$Config`""

@@ -1,5 +1,6 @@
 {
   "dmPolicy": "allowlist",
+  "ackReaction": "👀",
   "allowFrom": ["<your Discord user id>"],
   "groups": {
     "<channel id>": { "requireMention": true, "allowFrom": ["<your Discord user id>"] }
