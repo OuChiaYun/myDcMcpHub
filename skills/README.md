@@ -44,17 +44,18 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 把 skill 放在任何一個 Git repository 的 `skills/` 之下（可以是自己 fork 的本專案，或另一個 private repository），再執行：
 
 ```powershell
-.\skills\update-skills.ps1 -Repo <git URL>    # 第一次
-.\skills\update-skills.ps1 -Check             # 只列出改變
-.\skills\update-skills.ps1                    # 更新
+.\skills\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
+.\skills\update-skills.ps1 -Check                    # 只列出改變
+.\skills\update-skills.ps1                           # 更新
 ```
 
 ```text
-你的 repository          ~/.claude/skills-source      ~/.claude/skills
-skills/my-skill/   ──►   下載的副本              ──►   所有 session 共用
+~/.claude/skills/my-skill   ──連結──►   你的 repository/skills/my-skill
 ```
 
-執行中的 session 會直接使用新的內容，不需重新啟動。不是由這個程式安裝的 skill 不會被修改；repository 中刪除的 skill，更新時也會一併移除。
+檔案只有一份，放在 repository；`~/.claude/skills` 裡是指向它的連結。`-Repo` 給網址時，會下載到 `my_MCP` 旁邊；已經有下載好的，直接給資料夾路徑。
+
+執行中的 session 會直接使用新的內容，不需重新啟動。在 repository 修改 skill 也會立刻生效，還沒 commit 的也一樣。其他來源的 skill 不會被修改；repository 中刪除的 skill，更新時會移除連結。
 
 ## 使用
 

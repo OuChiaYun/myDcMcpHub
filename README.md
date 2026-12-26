@@ -44,7 +44,7 @@ flowchart LR
     B -->|session.ps1| P1
     B -->|session.ps1| P2
     B -->|update-skills.ps1| S["~/.claude/skills"]
-    G[Skill repository] --> S
+    G[Skill repository] -->|連結| S
     S -.-> B & P1 & P2
 ```
 
@@ -170,12 +170,12 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 ### 更新 skill
 
 ```powershell
-.\skills\update-skills.ps1 -Repo <git URL>    # 第一次
+.\skills\update-skills.ps1 -Repo <網址或資料夾>    # 第一次
 .\skills\update-skills.ps1 -Check             # 只列出改變
 .\skills\update-skills.ps1                    # 更新
 ```
 
-Repository 中的 `skills/<名稱>/SKILL.md` 會安裝到 `~/.claude/skills/`，所有 session 共用。本專案不附 skill；放置位置與寫法請見 [`skills/README.md`](skills/README.md)。
+檔案只有 repository 那一份；`~/.claude/skills/` 裡是指向 `skills/<名稱>/` 的連結，所有 session 共用。本專案不附 skill；放置位置與寫法請見 [`skills/README.md`](skills/README.md)。
 
 ### 完整的權限詢問
 
