@@ -53,7 +53,7 @@ description: 做什麼，以及什麼時候要用。使用者說「…」時使�
 ~/.claude/skills/my-skill   ──連結──►   你的 repository/skills/my-skill
 ```
 
-檔案只有一份，放在 repository；`~/.claude/skills` 裡是指向它的連結。`-Repo` 給網址時，會下載到 `my_MCP` 旁邊；已經有下載好的，直接給資料夾路徑。
+檔案只有一份，放在 repository；`~/.claude/skills` 裡是指向它的連結。`-Repo` 給網址時，會下載到 `myMCP` 旁邊；已經有下載好的，直接給資料夾路徑。
 
 執行中的 session 會直接使用新的內容，不需重新啟動。在 repository 修改 skill 也會立刻生效，還沒 commit 的也一樣。其他來源的 skill 不會被修改；repository 中刪除的 skill，更新時會移除連結。
 

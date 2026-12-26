@@ -1,6 +1,6 @@
 {
   "butler": {
-    "folder": "C:\\path\\to\\my_MCP\\butler",
+    "folder": "C:\\path\\to\\myMCP\\butler",
     "stateDir": "butler",
     "sessionId": ""
   },

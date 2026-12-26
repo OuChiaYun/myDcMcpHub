@@ -1,12 +1,12 @@
 <div align="center">
 
-# my_MCP
+# myMCP
 
 **在 Windows 上，用 Discord 遠端操作 [Claude Code](https://code.claude.com/docs)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/Status-Experimental-f59e0b?style=for-the-badge)](#已知限制)
-[![Last commit](https://img.shields.io/github/last-commit/OuChiaYun/my_MCP?style=for-the-badge&color=0066CC)](https://github.com/OuChiaYun/my_MCP/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/OuChiaYun/myMCP?style=for-the-badge&color=0066CC)](https://github.com/OuChiaYun/myMCP/commits/main)
 
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
@@ -122,10 +122,10 @@ MCP（Model Context Protocol）是讓模型使用外部工具的開放協定。C
 2. 下載本專案並複製設定範例：
 
    ```powershell
-   git clone https://github.com/OuChiaYun/my_MCP.git
-   Set-Location my_MCP
+   git clone https://github.com/OuChiaYun/myMCP.git
+   Set-Location myMCP
 
-   $mcp = "..\mcp"        # 所有 session 的 MCP 資料，放在 my_MCP 旁邊，不在 repository 裡
+   $mcp = "..\mcp"        # 所有 session 的 MCP 資料，放在 myMCP 旁邊，不在 repository 裡
    New-Item -ItemType Directory -Force "$mcp\butler", "$mcp\my-project", "$HOME\.claude\discord_webhooks" | Out-Null
    foreach ($d in "butler", "my-project") {
        if (-not (Test-Path "$mcp\$d\.env"))        { Copy-Item config\env.example "$mcp\$d\.env" }
@@ -228,7 +228,7 @@ notify/progress-heartbeat.sh stop
 
 ## 設定
 
-所有 session 的 MCP 資料集中在 `my_MCP` 旁邊的 `mcp` 資料夾：
+所有 session 的 MCP 資料集中在 `myMCP` 旁邊的 `mcp` 資料夾：
 
 ```text
 mcp/
@@ -245,7 +245,7 @@ mcp/
 ```json
 {
   "butler": {
-    "folder": "C:\\path\\to\\my_MCP\\butler",
+    "folder": "C:\\path\\to\\myMCP\\butler",
     "stateDir": "butler",
     "sessionId": ""
   },
@@ -288,7 +288,7 @@ Session 收到訊息時，bot 可以先加上一個表情，表示已經看到�
 ## 專案結構
 
 ```text
-my_MCP/
+myMCP/
 ├── butler/
 │   ├── CLAUDE.md                 管家的指令與規則
 │   ├── .claude/settings.json     管家的權限

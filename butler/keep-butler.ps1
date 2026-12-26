@@ -3,7 +3,7 @@
 # usage: keep-butler.ps1 [-Name butler] | -Install | -Remove | -Reset
 param([string]$Name = "butler", [switch]$Install, [switch]$Remove, [switch]$Reset, [string]$Config)
 $ErrorActionPreference = "Stop"
-if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to myMCP
 $task = "claude-keep-$Name"; $count = Join-Path (Split-Path $Config) "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "session\session.ps1"
 if ($Install) {
     # Runs only while you are signed in to Windows, because a session needs a window.

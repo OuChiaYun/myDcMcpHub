@@ -4,7 +4,7 @@
 #        session.ps1 move <name> [-Force]                   moves its bot settings to mcp\<name> and opens it again
 param([Parameter(Mandatory)][ValidateSet("status", "start", "stop", "restart", "move")][string]$Action, [string]$Name, [switch]$Force, [string]$Config, [string]$Running = "$HOME\.claude\sessions")
 $ErrorActionPreference = "Stop"
-if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to my_MCP
+if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to myMCP
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (see config/sessions.example.json)" }
 $all = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 
