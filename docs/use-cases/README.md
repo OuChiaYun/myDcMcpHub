@@ -1,164 +1,164 @@
 # Use cases
 
-每個角色能用 myMCP 做什麼、每件事的步驟，以及出錯時會怎樣。內容寫在 [`use_cases.json`](use_cases.json)；圖可用 [draw.io](https://www.drawio.com/) 編輯 [`use_cases.drawio`](use_cases.drawio)。
+What each actor can do with myDcMcpHub, the steps of each use case, and what happens when something goes wrong. The content is kept in [`use_cases.json`](use_cases.json); the diagram can be edited with [draw.io](https://www.drawio.com/) in [`use_cases.drawio`](use_cases.drawio).
 
 ![Use case diagram](use_case_diagram.png)
 
-## 角色
+## Actors
 
-| Actor | 是誰 | 做什麼 |
+| Actor | Who | What they do |
 | --- | --- | --- |
-| User | 在 Discord 使用 session 的人 | 交代工作、管理 session，並回答 session 的詢問 |
-| Session | 所有 session 共同的部分 | 需要時詢問使用者是否同意、發送通知 |
-| Normal Session | 一個專案的 session | 做專案的工作，並定時回報進度 |
-| Manager | 管家，也是一種 session | 做電腦上的工作，並管理其他 session |
+| User | The person who uses the sessions in Discord | Assigns work, manages sessions and answers their questions |
+| Session | What all sessions have in common | Asks the user for approval when needed and sends notifications |
+| Normal Session | The session of one project | Does the project's work and reports progress regularly |
+| Manager | The butler, which is also a session | Does work on the computer and manages the other sessions |
 
-空心三角形表示 Normal Session 和 Manager 都是一種 Session，也會做 Session 的事。`<<include>>` 表示一定會用到另一個 use case。
+The hollow triangle means that Normal Session and Manager are both kinds of Session and can also do what a Session does. `<<include>>` means that another use case is always used.
 
-## Use case
+## List of use cases
 
-| ID | Use case | 說明 | 開始的角色 |
+| ID | Use case | Description | Started by |
 | --- | --- | --- | --- |
-| [UC-MCP-001](#uc-mcp-001) | Request approval | 詢問是否同意 | Session |
-| [UC-MCP-002](#uc-mcp-002) | Send notification | 發送通知 | Session |
-| [UC-MCP-003](#uc-mcp-003) | Assign project work | 交代專案工作 | User |
-| [UC-MCP-004](#uc-mcp-004) | Report progress | 定時回報進度 | Normal Session |
-| [UC-MCP-005](#uc-mcp-005) | Assign computer work | 交代電腦上的工作 | User |
-| [UC-MCP-006](#uc-mcp-006) | View session status | 查看 session 狀態 | User |
-| [UC-MCP-007](#uc-mcp-007) | Update session version | 更新 session 的版本 | User |
-| [UC-MCP-008](#uc-mcp-008) | Close session | 關閉 session | User |
-| [UC-MCP-009](#uc-mcp-009) | Restart session | 重啟 session | User |
-| [UC-MCP-010](#uc-mcp-010) | Open session | 開啟 session | User |
-| [UC-MCP-011](#uc-mcp-011) | Update skills | 更新 skill | User |
+| [UC-MCP-001](#uc-mcp-001) | Request approval | Ask the user to approve an action | Session |
+| [UC-MCP-002](#uc-mcp-002) | Send notification | Send a notification to the user | Session |
+| [UC-MCP-003](#uc-mcp-003) | Assign project work | Give a project session work to do | User |
+| [UC-MCP-004](#uc-mcp-004) | Report progress | Report progress at regular intervals | Normal Session |
+| [UC-MCP-005](#uc-mcp-005) | Assign computer work | Give the butler work to do on the computer | User |
+| [UC-MCP-006](#uc-mcp-006) | View session status | See the status of every session | User |
+| [UC-MCP-007](#uc-mcp-007) | Update session version | Update the version that the sessions use | User |
+| [UC-MCP-008](#uc-mcp-008) | Close session | Close a session and keep its conversation | User |
+| [UC-MCP-009](#uc-mcp-009) | Restart session | Close a session and open it again | User |
+| [UC-MCP-010](#uc-mcp-010) | Open session | Open a session and continue its conversation | User |
+| [UC-MCP-011](#uc-mcp-011) | Update skills | Update the skills that all sessions use | User |
 
 ### UC-MCP-001
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 詢問是否同意（Request approval） |
-| Primary Actor | session（Session）；通知使用者（User） |
+| Use Case Name | Request approval |
+| Primary Actor | Session; notifies User |
 | Pre-Conditions |  |
-| Post-Conditions | 使用者同意，session 執行這個動作。 |
-| Basic Flow | 1. session 要做需要使用者同意的動作。<br>2. 系統私訊使用者，說明是哪個 session 要做什麼。<br>3. 使用者選擇同意。<br>4. 系統把答案告訴 session，session 執行這個動作。 |
-| Alternative Flow | **3.a** 使用者選擇拒絕。<br>&emsp;3.a1 系統把答案告訴 session，session 不執行這個動作。<br>&emsp;3.a2 結束 use case。<br>**3.b** 回答的人不在可以同意的名單裡。<br>&emsp;3.b1 系統告訴他沒有權限，並繼續等待。<br>&emsp;3.b2 回到 Basic Flow 3。 |
+| Post-Conditions | The user has approved and the session has performed the action. |
+| Basic Flow | 1. The session wants to perform an action that needs the user's approval.<br>2. The system sends the user a direct message that says which session wants to do what.<br>3. The user chooses to allow it.<br>4. The system passes the answer to the session, and the session performs the action. |
+| Alternative Flow | **3.a** The user chooses to deny it.<br>&emsp;3.a1 The system passes the answer to the session, and the session does not perform the action.<br>&emsp;3.a2 The use case ends.<br>**3.b** The person who answers is not on the list of people who may approve.<br>&emsp;3.b1 The system tells them that they are not authorized and keeps waiting.<br>&emsp;3.b2 Return to Basic Flow 3. |
 | Include Use Case |  |
 
 ### UC-MCP-002
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 發送通知（Send notification） |
-| Primary Actor | session（Session）；通知使用者（User） |
+| Use Case Name | Send notification |
+| Primary Actor | Session; notifies User |
 | Pre-Conditions |  |
-| Post-Conditions | 使用者在 Discord 收到通知和附件。 |
-| Basic Flow | 1. session 送出要告訴使用者的訊息和附件。<br>2. 系統加上時間和專案名稱。<br>3. 系統把通知送到這個專案的頻道。<br>4. 使用者收到通知。 |
-| Alternative Flow | **1.a** 附件不存在。<br>&emsp;1.a1 系統略過這個附件。<br>&emsp;1.a2 回到 Basic Flow 2。<br>**3.a** 沒有設定要送到哪個頻道。<br>&emsp;3.a1 系統告訴 session 沒有送出。<br>&emsp;3.a2 結束 use case。 |
+| Post-Conditions | The user has received the notification and attachments in Discord. |
+| Basic Flow | 1. The session submits a message and attachments for the user.<br>2. The system adds the time and the project name.<br>3. The system sends the notification to the project's channel.<br>4. The user receives the notification. |
+| Alternative Flow | **1.a** An attachment does not exist.<br>&emsp;1.a1 The system skips the attachment.<br>&emsp;1.a2 Return to Basic Flow 2.<br>**3.a** No channel is set for the notification.<br>&emsp;3.a1 The system tells the session that the notification was not sent.<br>&emsp;3.a2 The use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-003
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 交代專案工作（Assign project work） |
-| Primary Actor | 使用者（User）；專案的 session（Normal Session）協助 |
+| Use Case Name | Assign project work |
+| Primary Actor | User; supported by Normal Session |
 | Pre-Conditions |  |
-| Post-Conditions | 專案的工作完成，使用者在同一個頻道看到結果。 |
-| Basic Flow | 1. 使用者在專案的頻道說要做什麼。<br>2. 系統確認使用者可以使用這個專案。<br>3. 系統把工作交給這個專案的 session，並標示已經收到。<br>4. session 完成工作。<br>5. 系統在同一個頻道回覆結果。 |
-| Alternative Flow | **1.a** 專案的 session 是關閉的。<br>&emsp;1.a1 系統沒有回覆，工作不會開始；之後開啟也不會補做。<br>&emsp;1.a2 結束 use case。<br>**2.a** 使用者不在可以使用的名單裡。<br>&emsp;2.a1 系統忽略訊息，不回覆。<br>&emsp;2.a2 結束 use case。 |
+| Post-Conditions | The project work is done and the user sees the result in the same channel. |
+| Basic Flow | 1. The user says what to do in the project's channel.<br>2. The system confirms that the user may use the project.<br>3. The system passes the work to the project's session and marks the message as received.<br>4. The session completes the work.<br>5. The system replies with the result in the same channel. |
+| Alternative Flow | **1.a** The project's session is closed.<br>&emsp;1.a1 The system does not reply and the work does not start, even if the session is opened later.<br>&emsp;1.a2 The use case ends.<br>**2.a** The user is not on the list of allowed users.<br>&emsp;2.a1 The system ignores the message and does not reply.<br>&emsp;2.a2 The use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-004
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 定時回報進度（Report progress） |
-| Primary Actor | 專案的 session（Normal Session）；通知使用者（User） |
+| Use Case Name | Report progress |
+| Primary Actor | Normal Session; notifies User |
 | Pre-Conditions |  |
-| Post-Conditions | 工作期間，使用者定時收到最新的進度。 |
-| Basic Flow | 1. session 開始一件長時間的工作，並寫下目前的進度。<br>2. 系統每隔一段時間把最新的進度送給使用者。<br>3. session 完成工作，停止回報。 |
-| Alternative Flow | **1.a** 已經有一個進度回報在執行。<br>&emsp;1.a1 系統不開始第二個。<br>&emsp;1.a2 回到 Basic Flow 2。 |
+| Post-Conditions | The user has received the latest progress at regular intervals during the work. |
+| Basic Flow | 1. The session starts a long task and writes down the current progress.<br>2. The system sends the latest progress to the user at regular intervals.<br>3. The session completes the work and stops reporting. |
+| Alternative Flow | **1.a** A progress report is already running.<br>&emsp;1.a1 The system does not start a second one.<br>&emsp;1.a2 Return to Basic Flow 2. |
 | Include Use Case |  |
 
 ### UC-MCP-005
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 交代電腦上的工作（Assign computer work） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Assign computer work |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | 電腦上的工作完成，使用者在管家的頻道看到結果。 |
-| Basic Flow | 1. 使用者在管家的頻道說要做什麼，例如整理檔案或關閉不用的視窗。<br>2. 系統把工作交給管家。<br>3. 管家完成工作。<br>4. 系統在同一個頻道回覆結果。 |
-| Alternative Flow | **3.a** 工作會刪除、送出資料，或中斷正在用的東西。<br>&emsp;3.a1 管家說明會影響什麼，並詢問使用者。<br>&emsp;3.a2 使用者同意，回到 Basic Flow 3；不同意，結束 use case。<br>**3.b** 工作需要讀取密碼或金鑰。<br>&emsp;3.b1 管家不讀取，並告訴使用者原因。<br>&emsp;3.b2 結束 use case。 |
+| Post-Conditions | The work on the computer is done and the user sees the result in the butler's channel. |
+| Basic Flow | 1. The user says what to do in the butler's channel, for example organize files or close unused windows.<br>2. The system passes the work to the butler.<br>3. The butler completes the work.<br>4. The system replies with the result in the same channel. |
+| Alternative Flow | **3.a** The work would delete something, send data out, or interrupt something in use.<br>&emsp;3.a1 The butler explains what would be affected and asks the user.<br>&emsp;3.a2 If the user agrees, return to Basic Flow 3; otherwise, the use case ends.<br>**3.b** The work requires reading a password or key.<br>&emsp;3.b1 The butler does not read it and tells the user why.<br>&emsp;3.b2 The use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-006
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 查看 session 狀態（View session status） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | View session status |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | 使用者知道每個 session 的狀態，沒有東西改變。 |
-| Basic Flow | 1. 使用者詢問現在的狀態。<br>2. 系統列出每個 session 是關閉、閒置或正在工作，以及使用的版本。 |
-| Alternative Flow | **2.a** 找不到 session 的設定。<br>&emsp;2.a1 系統告訴使用者沒有設定。<br>&emsp;2.a2 結束 use case。 |
+| Post-Conditions | The user knows the status of every session, and nothing has changed. |
+| Basic Flow | 1. The user asks for the current status.<br>2. The system lists whether each session is closed, idle or working, and the version it uses. |
+| Alternative Flow | **2.a** The session settings are not found.<br>&emsp;2.a1 The system tells the user that there are no settings.<br>&emsp;2.a2 The use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-007
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 更新 session 的版本（Update session version） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Update session version |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | 閒置的 session 都使用新版。 |
-| Basic Flow | 1. 使用者要求更新。<br>2. 系統安裝新版。<br>3. 系統逐一重啟使用舊版的 session（[UC-MCP-009](#uc-mcp-009)）。<br>4. 系統通知使用者更新的結果。 |
-| Alternative Flow | **2.a** 更新失敗。<br>&emsp;2.a1 系統保留舊版，不重啟任何 session，並通知原因。<br>&emsp;2.a2 結束 use case。<br>**3.a** session 超過等待時間還在工作。<br>&emsp;3.a1 系統不打斷它，讓它維持舊版。<br>&emsp;3.a2 回到 Basic Flow 4。 |
+| Post-Conditions | All idle sessions use the new version. |
+| Basic Flow | 1. The user asks for an update.<br>2. The system installs the new version.<br>3. The system restarts the sessions that use the old version one by one ([UC-MCP-009](#uc-mcp-009)).<br>4. The system notifies the user of the result. |
+| Alternative Flow | **2.a** The update fails.<br>&emsp;2.a1 The system keeps the old version, restarts no session, and reports the reason.<br>&emsp;2.a2 The use case ends.<br>**3.a** A session is still working after the waiting time.<br>&emsp;3.a1 The system does not interrupt it and lets it keep the old version.<br>&emsp;3.a2 Return to Basic Flow 4. |
 | Include Use Case | [UC-MCP-009](#uc-mcp-009) Restart session |
 
 ### UC-MCP-008
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 關閉 session（Close session） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Close session |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | session 關閉，對話保留，之後可以接續。 |
-| Basic Flow | 1. 使用者選擇要關閉的 session。<br>2. 系統確認它沒有在工作。<br>3. 系統保留對話，並關閉 session。<br>4. 系統回覆已經關閉。 |
-| Alternative Flow | **2.a** session 本來就是關閉的。<br>&emsp;2.a1 系統告訴使用者它沒有開啟。<br>&emsp;2.a2 結束 use case。<br>**2.b** session 正在工作。<br>&emsp;2.b1 系統不關閉，並詢問使用者要不要強制關閉。<br>&emsp;2.b2 使用者同意，回到 Basic Flow 3；不同意，結束 use case。 |
+| Post-Conditions | The session is closed, and its conversation is kept and can be continued later. |
+| Basic Flow | 1. The user chooses the session to close.<br>2. The system confirms that it is not working.<br>3. The system keeps the conversation and closes the session.<br>4. The system replies that the session is closed. |
+| Alternative Flow | **2.a** The session is already closed.<br>&emsp;2.a1 The system tells the user that it is not open.<br>&emsp;2.a2 The use case ends.<br>**2.b** The session is working.<br>&emsp;2.b1 The system does not close it and asks the user whether to force it to close.<br>&emsp;2.b2 If the user agrees, return to Basic Flow 3; otherwise, the use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-009
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 重啟 session（Restart session） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Restart session |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | session 重新開啟，接續原本的對話。 |
-| Basic Flow | 1. 使用者選擇要重啟的 session，可以選全部。<br>2. 系統關閉 session（[UC-MCP-008](#uc-mcp-008)）。<br>3. 系統開啟 session（[UC-MCP-010](#uc-mcp-010)）。<br>4. 系統回覆結果。 |
-| Alternative Flow | **2.a** session 正在工作。<br>&emsp;2.a1 系統不重啟，工作繼續。<br>&emsp;2.a2 結束 use case。<br>**3.a** session 沒有成功開啟。<br>&emsp;3.a1 系統告訴使用者哪一個沒有開啟和原因。<br>&emsp;3.a2 結束 use case。 |
+| Post-Conditions | The session is open again and continues its conversation. |
+| Basic Flow | 1. The user chooses the session to restart, or all sessions.<br>2. The system closes the session ([UC-MCP-008](#uc-mcp-008)).<br>3. The system opens the session ([UC-MCP-010](#uc-mcp-010)).<br>4. The system replies with the result. |
+| Alternative Flow | **2.a** The session is working.<br>&emsp;2.a1 The system does not restart it, and the work continues.<br>&emsp;2.a2 The use case ends.<br>**3.a** The session does not open successfully.<br>&emsp;3.a1 The system tells the user which session did not open and why.<br>&emsp;3.a2 The use case ends. |
 | Include Use Case | [UC-MCP-008](#uc-mcp-008) Close session<br>[UC-MCP-010](#uc-mcp-010) Open session |
 
 ### UC-MCP-010
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 開啟 session（Open session） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Open session |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | session 開啟，接續原本的對話，並收得到訊息。 |
-| Basic Flow | 1. 使用者選擇要開啟的 session。<br>2. 系統開啟 session，接續原本的對話。<br>3. 系統確認它收得到訊息。<br>4. 系統回覆已經開啟。 |
-| Alternative Flow | **1.a** 沒有這個 session。<br>&emsp;1.a1 系統列出可以選的 session。<br>&emsp;1.a2 回到 Basic Flow 1。<br>**2.a** session 已經開啟。<br>&emsp;2.a1 系統告訴使用者已經開啟，不開第二個。<br>&emsp;2.a2 結束 use case。<br>**2.b** 找不到原本的對話。<br>&emsp;2.b1 系統不開啟，也不自動改用新對話，並告訴使用者。<br>&emsp;2.b2 結束 use case。<br>**3.a** session 收不到訊息。<br>&emsp;3.a1 系統告訴使用者原因，session 保持開啟。<br>&emsp;3.a2 結束 use case。 |
+| Post-Conditions | The session is open, continues its conversation and can receive messages. |
+| Basic Flow | 1. The user chooses the session to open.<br>2. The system opens the session and continues its conversation.<br>3. The system confirms that it can receive messages.<br>4. The system replies that the session is open. |
+| Alternative Flow | **1.a** There is no such session.<br>&emsp;1.a1 The system lists the available sessions.<br>&emsp;1.a2 Return to Basic Flow 1.<br>**2.a** The session is already open.<br>&emsp;2.a1 The system tells the user that it is already open and does not open a second one.<br>&emsp;2.a2 The use case ends.<br>**2.b** The original conversation is not found.<br>&emsp;2.b1 The system does not open the session or switch to a new conversation by itself, and tells the user.<br>&emsp;2.b2 The use case ends.<br>**3.a** The session cannot receive messages.<br>&emsp;3.a1 The system tells the user why, and the session stays open.<br>&emsp;3.a2 The use case ends. |
 | Include Use Case |  |
 
 ### UC-MCP-011
 
-| 欄位 | 內容 |
+| Field | Content |
 | --- | --- |
-| Use Case Name | 更新 skill（Update skills） |
-| Primary Actor | 使用者（User）；管家（Manager）協助 |
+| Use Case Name | Update skills |
+| Primary Actor | User; supported by Manager |
 | Pre-Conditions |  |
-| Post-Conditions | 所有 session 都能使用新的 skill，不需要重啟。 |
-| Basic Flow | 1. 使用者要求更新 skill。<br>2. 系統取得新的內容。<br>3. 系統讓所有 session 使用新的 skill，並更新表情。<br>4. 系統列出使用中的 skill。 |
-| Alternative Flow | **2.a** 沒有新的內容。<br>&emsp;2.a1 系統告訴使用者沒有更新。<br>&emsp;2.a2 結束 use case。<br>**2.b** 本機的修改和新的內容衝突。<br>&emsp;2.b1 系統保留原本的 skill，並告訴使用者。<br>&emsp;2.b2 結束 use case。 |
+| Post-Conditions | All sessions can use the new skills without a restart. |
+| Basic Flow | 1. The user asks to update the skills.<br>2. The system gets the new content.<br>3. The system makes the new skills available to all sessions and updates the emojis.<br>4. The system lists the skills in use. |
+| Alternative Flow | **2.a** There is no new content.<br>&emsp;2.a1 The system tells the user that there is no update.<br>&emsp;2.a2 The use case ends.<br>**2.b** Local changes conflict with the new content.<br>&emsp;2.b1 The system keeps the original skills and tells the user.<br>&emsp;2.b2 The use case ends. |
 | Include Use Case |  |

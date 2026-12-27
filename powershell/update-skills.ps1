@@ -1,7 +1,7 @@
 # Installs or updates the skills of one git repository for every session on this computer.
 # There is only one copy of the files: ~/.claude/skills gets a link to each skill folder in the repository.
 # Open sessions see the change without a restart.
-# usage: update-skills.ps1 -Repo <git URL or folder>    first time; a URL is cloned next to myMCP
+# usage: update-skills.ps1 -Repo <git URL or folder>    first time; a URL is cloned next to myDcMcpHub
 #        update-skills.ps1 [-Check]                     later; -Check only shows what would change
 param([string]$Repo, [switch]$Check, [string]$Target = "$HOME\.claude\skills")
 $ErrorActionPreference = "Stop"

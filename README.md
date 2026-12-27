@@ -1,12 +1,12 @@
 <div align="center">
 
-# myMCP
+# myDcMcpHub
 
-**透過 Discord 遠端操作與管理 Windows 上的 [Claude Code](https://code.claude.com/docs) session**
+**Operate and manage [Claude Code](https://code.claude.com/docs) sessions on Windows remotely through Discord**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
-[![Status: experimental](https://img.shields.io/badge/Status-Experimental-f59e0b?style=for-the-badge)](#已知限制)
-[![Last commit](https://img.shields.io/github/last-commit/OuChiaYun/myMCP?style=for-the-badge&color=0066CC)](https://github.com/OuChiaYun/myMCP/commits/main)
+[![Status: experimental](https://img.shields.io/badge/Status-Experimental-f59e0b?style=for-the-badge)](#known-limitations)
+[![Last commit](https://img.shields.io/github/last-commit/OuChiaYun/myDcMcpHub?style=for-the-badge&color=0066CC)](https://github.com/OuChiaYun/myDcMcpHub/commits/main)
 
 ![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
@@ -16,37 +16,37 @@
 ![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-14151A?style=flat-square&logo=bun&logoColor=white)
 
-[快速開始](#快速開始) · [系統架構](#系統架構) · [設定](#設定) · [安全性](#安全性)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Configuration](#configuration) · [Security](#security)
 
 </div>
 
 ---
 
-myMCP 以[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)為基礎，提供多個 Claude Code session 的管理、設定隔離、skill 同步與通知功能。使用者可從 Discord 指派工作、回應權限請求並管理 session。
+myDcMcpHub builds on the [official Discord plugin](https://github.com/anthropics/claude-plugins-official) and adds management of multiple Claude Code sessions, isolated settings, skill synchronization and notifications. From Discord, you can assign work, answer permission requests and manage sessions.
 
-## 功能
+## Features
 
-- **集中管理**：由一個專責的管家 session（Manager）接收 Discord 指令，負責啟動、停止與重新啟動其他 session。
-- **版本更新**：更新 Claude Code 後，依序重新啟動執行中的 session，並接續原有對話。
-- **對話接續**：依設定檔還原各專案的對話，並於啟動後驗證 Discord 連線。
-- **單一設定檔**：所有 session 的名稱、專案資料夾、頻道與 bot token 集中於 `sessions.json`。
-- **Skill 同步**：從 Git repository 更新 skill，執行中的 session 無須重新啟動。
-- **完整的權限請求**：於私訊中直接顯示提出請求的 session、操作目的與完整內容。
-- **獨立通知**：透過 webhook 發送訊息、附件與定期進度，不依賴 session 的執行狀態。
+- **Central management**: a dedicated butler session (the Manager) receives commands from Discord and starts, stops and restarts the other sessions.
+- **Version updates**: after Claude Code is updated, open sessions are restarted one by one and continue their conversations.
+- **Conversation continuity**: each project's conversation is restored on start, and the Discord connection is then verified.
+- **Single settings file**: the names, project folders, channels and bot token of all sessions are kept in `sessions.json`.
+- **Skill synchronization**: skills are updated from a Git repository without restarting open sessions.
+- **Complete permission requests**: a direct message shows which session is asking, what for, and the content of the request.
+- **Independent notifications**: messages, attachments and periodic progress reports are sent through a webhook, regardless of the state of the session.
 
-## 系統架構
+## Architecture
 
 ```mermaid
 flowchart LR
     D[Discord]
     F[(sessions.json)]
-    subgraph S1[管家]
+    subgraph S1[Butler]
         M1[MCP server] <--> B[session]
     end
-    subgraph S2[專案 A]
+    subgraph S2[Project A]
         M2[MCP server] <--> P1[session]
     end
-    subgraph S3[專案 B]
+    subgraph S3[Project B]
         M3[MCP server] <--> P2[session]
     end
     D <--> M1
@@ -57,178 +57,178 @@ flowchart LR
     F -.-> S3
 ```
 
-**所有設定集中於單一檔案 `sessions.json`**，檔案中的每個區塊對應一個 session：
+**All settings are kept in one file, `sessions.json`**. Each block in the file corresponds to one session:
 
-- **啟動**：`session.ps1 start` 依各區塊的名稱、專案資料夾與頻道開啟對應的 session。
-- **隔離**：每個 session 啟動時各自執行一個獨立的 MCP server，僅處理所屬區塊列出的頻道。
-- **管家**：管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
+- **Start**: `session.ps1 start` opens each session using the name, project folder and channels in its block.
+- **Isolation**: each session runs its own MCP server, which handles only the channels listed in that session's block.
+- **Butler**: the butler session has the same structure and also manages the life cycle of the other sessions.
 
-### 使用案例
+### Use cases
 
 ![Use case diagram](docs/use-cases/use_case_diagram.png)
 
-| 角色 | 職責 |
+| Actor | Responsibility |
 | --- | --- |
-| User | 指派工作並回應權限請求 |
-| Normal Session | 執行所屬專案的工作 |
-| Manager（管家） | 執行電腦層級的工作，並管理其他 session |
+| User | Assigns work and answers permission requests |
+| Normal Session | Does the work of its own project |
+| Manager (butler) | Does work on the computer itself and manages the other sessions |
 
-各使用案例的主要流程與替代流程請參閱 [`docs/use-cases`](docs/use-cases/README.md)。
+For the basic and alternative flows of each use case, see [`docs/use-cases`](docs/use-cases/README.md).
 
-### Session 元件
+### Session components
 
-下圖說明單一 session 的內部元件及其關係：
+The following diagram shows the components of a single session and how they relate:
 
 ![Session architecture](docs/images/architecture.png)
 
-| 元件 | 角色 | 說明 |
+| Component | Role | Description |
 | --- | --- | --- |
-| Claude Code | MCP client | 啟動 MCP server，向模型提供工具並執行工具呼叫 |
-| `server.ts` | MCP server | 由官方外掛提供；連接 Discord 並雙向轉送訊息 |
-| `access.json` | 存取控制 | 定義允許的使用者與頻道 |
-| `notify_discord.py` | 通知程式 | 不經由 MCP，直接呼叫 Discord webhook |
+| Claude Code | MCP client | Starts the MCP server, offers its tools to the model and runs the tool calls |
+| `server.ts` | MCP server | Provided by the official plugin; connects to Discord and forwards messages in both directions |
+| `access.json` | Access control | Defines the allowed users and channels |
+| `notify_discord.py` | Notification script | Calls the Discord webhook directly, without MCP |
 
-MCP（Model Context Protocol）是模型與外部工具整合的開放協定。Claude Code 以子程序形式啟動 `server.ts`，雙方透過 stdin / stdout 交換 JSON-RPC 訊息，因此 **MCP server 與 session 為一對一關係，並隨 session 結束而終止**。
+MCP (Model Context Protocol) is an open protocol for connecting models to external tools. Claude Code starts `server.ts` as a child process, and the two exchange JSON-RPC messages over stdin / stdout. Therefore **each session has exactly one Discord MCP server, which ends when the session ends**.
 
 <details>
 <summary><b>Class diagram</b></summary>
 
-`server.ts` 以函式實作，未定義 class，圖中以 `<<module>>` 表示。
+`server.ts` is written with functions and defines no classes, so the diagram marks it as `<<module>>`.
 
 ![Class diagram](docs/images/class_server.png)
 
 </details>
 
 <details>
-<summary><b>Call flow：啟動與連線</b></summary>
+<summary><b>Call flow: start and connect</b></summary>
 
 ![Start](docs/images/flow_start.png)
 
 </details>
 
 <details>
-<summary><b>Call flow：接收訊息</b></summary>
+<summary><b>Call flow: receive a message</b></summary>
 
 ![Inbound message](docs/images/flow_inbound.png)
 
 </details>
 
 <details>
-<summary><b>Call flow：送出回覆</b></summary>
+<summary><b>Call flow: send a reply</b></summary>
 
 ![Reply](docs/images/flow_reply.png)
 
 </details>
 
 <details>
-<summary><b>Call flow：權限確認</b></summary>
+<summary><b>Call flow: permission request</b></summary>
 
 ![Permission request](docs/images/flow_permission.png)
 
 </details>
 
-上述圖表的原始檔可使用 [draw.io](https://www.drawio.com/) 編輯：[`docs/class-diagrams.drawio`](docs/class-diagrams.drawio)
+The source of these diagrams can be edited with [draw.io](https://www.drawio.com/): [`docs/class-diagrams.drawio`](docs/class-diagrams.drawio)
 
-## 快速開始
+## Quick start
 
-### 系統需求
+### Requirements
 
 - Windows 10 / 11
 - [Claude Code](https://code.claude.com/docs)
-- [Bun](https://bun.sh/)：執行 Discord 外掛
-- Python 3 與 [Git for Windows](https://gitforwindows.org/)：發送通知
-- Discord bot 及其 token
+- [Bun](https://bun.sh/): runs the Discord plugin
+- Python 3 and [Git for Windows](https://gitforwindows.org/): send notifications
+- A Discord bot and its token
 
-### 安裝
+### Installation
 
-1. 於 Claude Code 安裝官方 Discord 外掛：
+1. Install the official Discord plugin in Claude Code:
 
    ```text
    /plugin install discord@claude-plugins-official
    ```
 
-2. 取得本專案並建立設定檔 `sessions.json`。**本專案只需 clone 一次**，所有 session 共用同一份程式：
+2. Get this project and create the settings file `sessions.json`. **Clone the project only once**; all sessions share the same copy:
 
    ```powershell
-   git clone https://github.com/OuChiaYun/myMCP.git
-   Set-Location myMCP
+   git clone https://github.com/OuChiaYun/myDcMcpHub.git
+   Set-Location myDcMcpHub
    Copy-Item sessions.example.json sessions.json
    notepad sessions.json
    ```
 
-   於 `sessions.json` 填入 bot token、Discord 使用者 ID，以及各 session 的專案資料夾與頻道。範例檔列出所有可用的設定，不需要的 session 與選填欄位請刪除；欄位說明請參閱[設定](#設定)。
+   In `sessions.json`, enter the bot token, your Discord user ID, and the project folder and channels of each session. The example file lists every available setting; delete the sessions and optional fields you do not need. The fields are described in [Configuration](#configuration).
 
-3. 啟動所有 session：
+3. Start all sessions:
 
    ```powershell
-   Set-ExecutionPolicy -Scope Process Bypass    # 僅於目前視窗允許執行 .ps1
+   Set-ExecutionPolicy -Scope Process Bypass    # allow .ps1 files in this window only
    .\powershell\session.ps1 start
    ```
 
-   首次啟動時，請於各視窗確認信任該專案資料夾。
+   On the first start, confirm in each window that you trust the project folder.
 
-4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`（資料夾需自行建立）。
+4. (Optional) To use notifications, save the webhook URL in `~/.claude/discord_webhooks/default.txt` (create the folder yourself).
 
-## 使用方式
+## Usage
 
-### 管理 session
+### Manage sessions
 
 ```powershell
-.\powershell\session.ps1 status                 # 列出所有 session 的狀態
-.\powershell\session.ps1 start                  # 啟動 sessions.json 中所有已停止的 session
-.\powershell\session.ps1 start my-project       # 啟動並接續對話；首次執行時建立新對話
+.\powershell\session.ps1 status                 # show the status of all sessions
+.\powershell\session.ps1 start                  # start every stopped session in sessions.json
+.\powershell\session.ps1 start my-project       # start and continue the conversation; the first run creates a new one
 .\powershell\session.ps1 stop my-project
 .\powershell\session.ps1 restart my-project
 ```
 
-`stop` 與 `restart` 預設不會中斷執行中的工作；如需強制執行，請加上 `-Force`。
+By default, `stop` and `restart` do not interrupt a session that is working. Add `-Force` to do it anyway.
 
-### 管家 session
+### The butler session
 
-首次使用時，請於本機啟動並確認信任該資料夾：
+For the first use, start it on the computer and confirm that you trust the folder:
 
 ```powershell
 .\powershell\session.ps1 start butler
 ```
 
-啟動後，即可於管家的 Discord 頻道以自然語言下達指令，例如「現在狀態」、「重啟 my-project」或「更新 skill」。可用的指令與行為規則定義於 [`butler/CLAUDE.md`](butler/CLAUDE.md)，個人化指令可新增於 `butler/CLAUDE.local.md`。
+You can then give commands in natural language in the butler's Discord channel, for example "show the current status", "restart my-project" or "update the skills". The available commands and the rules of behavior are defined in [`butler/CLAUDE.md`](butler/CLAUDE.md) (in Traditional Chinese). Add your own commands in `butler/CLAUDE.local.md`.
 
-如需於登入 Windows 後自動維持管家 session 執行，可安裝排程工作：
-
-```powershell
-.\powershell\keep-butler.ps1 -Install    # 每 5 分鐘檢查一次；使用 -Remove 移除
-```
-
-### 更新 Claude Code
+To keep the butler session running automatically after you sign in to Windows, install the scheduled task:
 
 ```powershell
-.\powershell\update-sessions.ps1 -Check    # 列出使用舊版的 session
-.\powershell\update-sessions.ps1           # 更新並重新啟動
-.\powershell\update-sessions.ps1 -Restart  # 僅重新啟動執行中的 session，包含管家
+.\powershell\keep-butler.ps1 -Install    # checks every 5 minutes; use -Remove to remove it
 ```
 
-Session 必須重新啟動才能套用新版本，且無法自行重新啟動，因此更新程序由獨立的程式執行：先更新 Claude Code，再逐一重新啟動 session（管家排在最後），完成後發送通知。
-
-- 執行中或具有背景指令的 session 不會被中斷，待工作完成後才重新啟動。若等待時間超過 `-WaitMinutes`（預設 60 分鐘），該 session 將維持舊版本，並於通知中列出。
-- 若更新失敗，則不會重新啟動任何 session。
-
-### 更新 skill
+### Update Claude Code
 
 ```powershell
-.\powershell\update-skills.ps1 -Repo <網址或資料夾>    # 首次安裝
-.\powershell\update-skills.ps1 -Check             # 僅列出變更
-.\powershell\update-skills.ps1                    # 更新
+.\powershell\update-sessions.ps1 -Check    # list the sessions that use an old version
+.\powershell\update-sessions.ps1           # update and restart
+.\powershell\update-sessions.ps1 -Restart  # only restart the open sessions, including the butler
 ```
 
-Skill 檔案僅保留 repository 中的單一副本，`~/.claude/skills/` 以連結指向 `skills/<名稱>/`，供所有 session 共用。本專案不包含 skill，目錄結構與撰寫方式請參閱 [`skills/README.md`](skills/README.md)。
+A session must be restarted to use a new version, and it cannot restart itself. The update is therefore done by a separate program: it updates Claude Code, restarts the sessions one by one (the butler last), and sends a notification when it is finished.
 
-### 完整的權限請求
+- A session that is working or has background commands is not interrupted; it is restarted when its work is done. If this takes longer than `-WaitMinutes` (60 minutes by default), the session keeps the old version and is listed in the notification.
+- If the update fails, no session is restarted.
+
+### Update skills
 
 ```powershell
-python python\permission_text.py          # 套用；--check 檢查狀態，--undo 還原
+.\powershell\update-skills.ps1 -Repo <URL or folder>    # first installation
+.\powershell\update-skills.ps1 -Check                   # only list the changes
+.\powershell\update-skills.ps1                          # update
 ```
 
-套用後的訊息格式如下：
+Only one copy of each skill is kept, in the repository. `~/.claude/skills/` contains links to `skills/<name>/`, shared by all sessions. This project does not include any skills; for the folder structure and how to write one, see [`skills/README.md`](skills/README.md).
+
+### Complete permission requests
+
+```powershell
+python python\permission_text.py          # apply; --check shows the state, --undo restores the original
+```
+
+The message then has the following format. Its labels are in Traditional Chinese and mean "asks for your approval", "purpose" and "content":
 
 ```text
 [my-project] 要你同意：Bash
@@ -237,130 +237,130 @@ python python\permission_text.py          # 套用；--check 檢查狀態，--un
 command: git push origin feature/a
 ```
 
-此修改僅調整官方外掛的顯示文字，不影響權限確認流程。官方外掛更新後需重新套用。
+This changes only the text shown by the official plugin, not how permissions are confirmed. Apply it again after the official plugin is updated.
 
-### 發送通知
+### Send notifications
 
-於 Git Bash 執行：
+Run in Git Bash:
 
 ```bash
-bash/notify-discord.sh "建置完成"
-bash/notify-discord.sh "測試報告" report.pdf
+bash/notify-discord.sh "Build finished"
+bash/notify-discord.sh "Test report" report.pdf
 ```
 
-超過 Discord 長度上限的訊息會自動分段。如需附加自訂內容（例如頁尾），可建立 `~/.claude/notify_extra.py`；可用的函式請參閱 `notify_discord.py` 開頭的說明。
+Messages longer than Discord's limit are split automatically. To add your own content, such as a footer, create `~/.claude/notify_extra.py`; the available functions are described at the top of `notify_discord.py`.
 
-### 定期回報進度
+### Report progress periodically
 
 ```bash
-echo "已完成 3 / 10" > ~/.claude/progress/current.md
-bash/progress-heartbeat.sh start    # 預設每 20 分鐘發送一次
+echo "3 / 10 done" > ~/.claude/progress/current.md
+bash/progress-heartbeat.sh start    # sends every 20 minutes by default
 bash/progress-heartbeat.sh stop
 ```
 
-首次使用前，請先建立 `~/.claude/progress/` 資料夾。發送間隔可透過環境變數 `INTERVAL`（單位為秒）調整；如需發送至其他頻道，請將該頻道的 webhook 網址儲存於 `~/.claude/discord_webhooks/_progress.txt`。
+Before the first use, create the folder `~/.claude/progress/`. The interval can be changed with the environment variable `INTERVAL` (in seconds). To send the reports to another channel, save that channel's webhook URL in `~/.claude/discord_webhooks/_progress.txt`.
 
-## 設定
+## Configuration
 
-`sessions.json` 為唯一的設定檔，由 [`sessions.example.json`](sessions.example.json) 複製而來，僅存放於本機：
+`sessions.json` is the only settings file. It is copied from [`sessions.example.json`](sessions.example.json) and stays on your computer:
 
 ```json
 {
   "token": "<bot token>",
-  "userId": "<Discord 使用者 ID>",
+  "userId": "<Discord user ID>",
   "sessions": {
     "butler": {
       "folder": "butler",
-      "channels": ["<頻道 ID>"]
+      "channels": ["<channel ID>"]
     },
     "my-project": {
       "folder": "C:/path/to/project",
-      "channels": ["<頻道 ID>"]
+      "channels": ["<channel ID>"]
     }
   }
 }
 ```
 
-`sessions` 中的每個名稱即為 session 的名稱。新增 session 時，加入一個區塊並執行 `session.ps1 start <名稱>`；修改既有 session 時，僅需重新啟動該 session。
+Each name in `sessions` is the name of a session. To add a session, add a block and run `session.ps1 start <name>`. After changing an existing session, restart only that session.
 
-### 共用設定
+### Shared settings
 
-| 欄位 | 必填 | 說明 |
+| Field | Required | Description |
 | --- | --- | --- |
-| `token` | 是 | 所有 session 共用的 bot token |
-| `userId` | 是 | 允許操作 session 的 Discord 使用者 ID |
-| `dataDir` | 否 | 執行期間資料的位置，預設為 `~/.claude/channels/myMCP` |
+| `token` | Yes | The bot token shared by all sessions |
+| `userId` | Yes | The ID of the Discord user who may operate the sessions |
+| `dataDir` | No | Where runtime data is kept; `~/.claude/channels/myMCP` by default (the project's former name) |
 
-### 各 session 的設定
+### Settings of each session
 
-| 欄位 | 必填 | 說明 |
+| Field | Required | Description |
 | --- | --- | --- |
-| `folder` | 是 | 專案資料夾；路徑請使用 `/`，相對路徑以本專案為基準 |
-| `channels` | 是 | 處理的頻道 ID，可列出多個 |
-| `requireMention` | 否 | 是否須提及（@）bot 才處理訊息，預設為 `true` |
-| `ackReaction` | 否 | 收到訊息時的回應表情，預設為 👀；空字串表示停用，自訂表情使用 `<:名稱:ID>` 格式 |
+| `folder` | Yes | The project folder; use `/` in paths. Relative paths start from this project |
+| `channels` | Yes | The IDs of the channels to handle; more than one is allowed |
+| `requireMention` | No | Whether a message must mention (@) the bot to be handled; `true` by default |
+| `ackReaction` | No | The reaction added to a received message; 👀 by default. An empty string turns it off; custom emojis use the format `<:name:ID>` |
 
-官方外掛要求每個 session 具備獨立的設定資料夾，因此啟動時會依 `sessions.json` 自動產生於 `dataDir`，其中亦包含接收的附件與對話 ID。這些檔案由程式管理，無須手動編輯。
+The official plugin requires a separate settings folder for each session, so these folders are generated in `dataDir` from `sessions.json` on start. They also hold received attachments and the conversation ID. The files are managed by the scripts and do not need to be edited.
 
-### 多個 session
+### Multiple sessions
 
-每個頻道應僅指定給一個 session。來自未列出頻道的訊息將被忽略。
+Assign each channel to one session only. Messages from channels that are not listed are ignored.
 
-建議將外掛的預設設定位置 `~/.claude/channels/discord` 保持空白。如此一來，未指定設定的 session 會因缺少 token 而無法連線，可避免誤用其他 session 的頻道。
+Keep the plugin's default settings location, `~/.claude/channels/discord`, empty. A session started without its own settings then has no token and cannot connect, so it cannot use another session's channels by mistake.
 
-所有 session 共用同一個 bot，因此私訊會傳送至所有允許該使用者的 session。建議以頻道進行對話，私訊僅用於權限請求。
+All sessions share one bot, so a direct message reaches every session that allows the user. Use channels for conversations and direct messages only for permission requests.
 
-## 專案結構
+## Project structure
 
 ```text
-myMCP/
-├── powershell/                   PowerShell 指令
-│   ├── session.ps1               啟動、停止、重新啟動與查詢狀態
-│   ├── settings.ps1              讀取與檢查 sessions.json
-│   ├── start-session.ps1         於目前的視窗啟動 session
-│   ├── check-session.ps1         驗證 Discord 連線
-│   ├── update-sessions.ps1       更新 Claude Code 並重新啟動 session
-│   ├── close-terminals.ps1       關閉閒置的終端機視窗
-│   ├── keep-butler.ps1           維持管家 session 執行
-│   └── update-skills.ps1         安裝與更新 skill
-├── bash/                         Git Bash 指令
-│   ├── notify-discord.sh         發送通知
-│   └── progress-heartbeat.sh     定期回報進度
-├── python/                       Python 程式
-│   ├── notify_discord.py         處理通知的格式、分段與附件
-│   ├── permission_text.py        顯示完整的權限請求
-│   └── skill_emojis.py           同步 Discord 表情與 skill
+myDcMcpHub/
+├── powershell/                   PowerShell commands
+│   ├── session.ps1               start, stop, restart and show the status
+│   ├── settings.ps1              read and check sessions.json
+│   ├── start-session.ps1         start a session in the current window
+│   ├── check-session.ps1         verify the Discord connection
+│   ├── update-sessions.ps1       update Claude Code and restart the sessions
+│   ├── close-terminals.ps1       close idle terminal windows
+│   ├── keep-butler.ps1           keep the butler session running
+│   └── update-skills.ps1         install and update skills
+├── bash/                         Git Bash commands
+│   ├── notify-discord.sh         send a notification
+│   └── progress-heartbeat.sh     report progress periodically
+├── python/                       Python programs
+│   ├── notify_discord.py         format, split and attach files to notifications
+│   ├── permission_text.py        show complete permission requests
+│   └── skill_emojis.py           keep Discord emojis in step with the skills
 ├── butler/
-│   ├── CLAUDE.md                 管家的指令與行為規則
-│   └── .claude/settings.json     管家的權限設定
-├── skills/                       skill 的目錄結構與撰寫說明
-├── sessions.example.json         設定檔範例，列出所有可用的設定
-├── docs/                         架構圖與使用案例
+│   ├── CLAUDE.md                 commands and rules of the butler
+│   └── .claude/settings.json     permission settings of the butler
+├── skills/                       folder structure of skills and how to write them
+├── sessions.example.json         example settings file with every available setting
+├── docs/                         architecture diagrams and use cases
 └── LICENSE
 ```
 
-## 安全性
+## Security
 
-- **存取權限**：能傳送訊息給 bot 的使用者，即具備操作該電腦的能力。`userId` 應僅填入本人的 ID。
-- **管家權限**：管家預設可操作整台電腦。執行刪除與 `git push` 前須經使用者核准，並禁止讀取密碼、token 與金鑰。相關規則定義於 `butler/CLAUDE.md` 與 `butler/.claude/settings.json`。
-- **頻道允許清單**：管家不得修改允許清單，新增頻道須由使用者於本機完成。
-- **Skill 來源**：Skill 會影響所有 session 的行為，請僅使用受信任的 repository。
-- **機密資訊**：bot token 與 webhook 網址皆屬機密，如有外洩，請立即於 Discord 重新產生。
-- **版本控制**：`sessions.json` 包含 bot token，已列入 `.gitignore`。
+- **Access**: anyone who can send messages to the bot can operate the computer. Enter only your own ID in `userId`.
+- **Butler permissions**: by default, the butler can operate the whole computer. It needs the user's approval before deleting anything or running `git push`, and it must not read passwords, tokens or keys. These rules are defined in `butler/CLAUDE.md` and `butler/.claude/settings.json`.
+- **Channel allowlist**: the butler must not change the allowlist; the user adds channels on the computer.
+- **Skill sources**: skills affect the behavior of all sessions. Use only repositories you trust.
+- **Secrets**: the bot token and webhook URLs are secrets. If one is leaked, regenerate it in Discord immediately.
+- **Version control**: `sessions.json` contains the bot token and is listed in `.gitignore`.
 
-## 已知限制
+## Known limitations
 
-- 僅支援 Windows，且須登入 Windows 後才能啟動 session。
-- Session 停止期間的訊息不會自動補送，重新啟動後須指示其讀取歷史訊息。
-- 連線檢查僅於啟動時執行，且可能需隨 Claude Code 版本更新而調整。
+- Only Windows is supported, and sessions can start only after you sign in to Windows.
+- Messages sent while a session is stopped are not delivered later. After a restart, tell the session to read the message history.
+- The connection is checked only on start, and the check may need changes when Claude Code is updated.
 
-## 相關資源
+## Related resources
 
 - [Model Context Protocol](https://modelcontextprotocol.io/)
-- [官方 Discord 外掛](https://github.com/anthropics/claude-plugins-official)
+- [Official Discord plugin](https://github.com/anthropics/claude-plugins-official)
 
-## 授權
+## License
 
-本專案以 [MIT License](LICENSE) 授權。官方 Discord 外掛不包含於本專案，其使用依該外掛的授權條款規範。
+This project is released under the [MIT License](LICENSE). The official Discord plugin is not included and is subject to its own license.
 
-本專案為個人專案，與 Anthropic 及 Discord 無任何隸屬關係。
+This is a personal project and is not affiliated with Anthropic or Discord.
