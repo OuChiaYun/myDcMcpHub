@@ -29,8 +29,8 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--config", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sessions.json")); a.add_argument("--skills", default=os.path.expanduser("~/.claude/skills")); a.add_argument("--check", action="store_true"); a.add_argument("--remove", action="store_true"); a = a.parse_args()
     c = json.load(open(a.config, encoding="utf-8-sig")); data = os.path.expanduser(c.get("dataDir") or "~/.claude/channels/myMCP"); os.makedirs(data, exist_ok=True)
     # the first session with a channel; its channel tells which server
-    token, channel = next(((s.get("token") or c.get("token"), s["channels"][0]) for s in c["sessions"].values() if s.get("channels")), (None, None))
-    if not token: sys.exit("No session with a bot and a channel.")
+    token, channel = c.get("token"), next((s["channels"][0] for s in c["sessions"].values() if s.get("channels")), None)
+    if not token or not channel: sys.exit("No session with a bot and a channel.")
     lock = os.path.join(data, "skill-emojis.lock")         # sessions that open together must not make an emoji twice
     if os.path.exists(lock) and time.time() - os.path.getmtime(lock) > 300: os.remove(lock)
     try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL))

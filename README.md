@@ -299,7 +299,6 @@ bash/progress-heartbeat.sh stop
 | `channels` | 是 | 處理的頻道 ID，可列出多個 |
 | `requireMention` | 否 | 是否須提及（@）bot 才處理訊息，預設為 `true` |
 | `ackReaction` | 否 | 收到訊息時的回應表情，預設為 👀；空字串表示停用，自訂表情使用 `<:名稱:ID>` 格式 |
-| `token` | 否 | 該 session 專用的 bot token，預設使用共用的 `token` |
 
 官方外掛要求每個 session 具備獨立的設定資料夾，因此啟動時會依 `sessions.json` 自動產生於 `dataDir`，其中亦包含接收的附件與對話 ID。這些檔案由程式管理，無須手動編輯。
 
@@ -309,7 +308,7 @@ bash/progress-heartbeat.sh stop
 
 建議將外掛的預設設定位置 `~/.claude/channels/discord` 保持空白。如此一來，未指定設定的 session 會因缺少 token 而無法連線，可避免誤用其他 session 的頻道。
 
-多個 session 共用同一個 bot 時，私訊會傳送至所有允許該使用者的 session。因此建議以頻道進行對話，私訊僅用於權限請求。
+所有 session 共用同一個 bot，因此私訊會傳送至所有允許該使用者的 session。建議以頻道進行對話，私訊僅用於權限請求。
 
 ## 專案結構
 

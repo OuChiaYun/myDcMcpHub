@@ -16,8 +16,7 @@
       "folder": "C:/path/to/project-b",
       "channels": ["<channel ID of project-b>", "<another channel ID>"],
       "requireMention": true,
-      "ackReaction": "👍",
-      "token": "<token of another bot>"
+      "ackReaction": "👍"
     }
   }
 }

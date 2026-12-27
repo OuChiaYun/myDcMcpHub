@@ -18,7 +18,7 @@ function Read-Settings([string]$Config) {
         if ($folder -and $folder -notmatch '[<>|?*"]') { $folder = [IO.Path]::GetFullPath($folder).TrimEnd('\') }
         $all[$p.Name] = [pscustomobject]@{
             folder = $folder; state = $state; sessionId = $(if (Test-Path -LiteralPath $id) { "$(Get-Content -LiteralPath $id -TotalCount 1)".Trim() })
-            token = $(if ($s.token) { "$($s.token)" } else { "$($j.token)" }); userId = "$($j.userId)"; channels = @($s.channels | Where-Object { $_ })
+            token = "$($j.token)"; userId = "$($j.userId)"; channels = @($s.channels | Where-Object { $_ })
             ackReaction = $(if ($null -ne $s.ackReaction) { "$($s.ackReaction)" } else { [char]::ConvertFromUtf32(0x1F440) })
             requireMention = $(if ($null -ne $s.requireMention) { [bool]$s.requireMention } else { $true })
         }
@@ -36,7 +36,6 @@ function Test-Settings($Set, [string]$Name) {       # what is wrong with this se
     foreach ($n in $Set.All.Keys) {
         if ($n -eq $Name) { continue }
         if ($Set.All[$n].folder -eq $s.folder) { $wrong += "'$n' uses the same folder" }
-        if ($Set.All[$n].token -cne $s.token) { continue }
         foreach ($c in $s.channels) { if ($c -in $Set.All[$n].channels) { $wrong += "'$n' uses the same channel: $c" } }
     }
     if ($wrong) { throw "Correct '$Name' in $($Set.Config): $($wrong -join '; ')" }
