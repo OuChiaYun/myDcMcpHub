@@ -2,10 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 status)",
+      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 start)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 start *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 stop *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 restart *)",
-      "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/session.ps1 move *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/close-terminals.ps1)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/close-terminals.ps1 *)",
       "Bash(powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../powershell/update-sessions.ps1)",
@@ -44,14 +44,10 @@
       "PowerShell(*git reset --hard*)"
     ],
     "deny": [
-      "Read(../mcp/**)",
-      "Edit(../mcp/**)",
-      "Read(../../mcp/**)",
-      "Edit(../../mcp/**)",
       "Read(~/.claude/channels/**)",
       "Edit(~/.claude/channels/**)",
-      "Read(../.env)",
-      "Edit(../.env)",
+      "Read(../sessions.json)",
+      "Edit(../sessions.json)",
       "Read(**/.env)",
       "Edit(**/.env)",
       "Read(~/.ssh/**)",

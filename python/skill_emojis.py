@@ -4,7 +4,7 @@ Type ":sk" anywhere in a message: Discord lists skill_report, skill_use_case ...
 The picture shows metadata.label of the SKILL.md (up to three letters are readable), or the first letters of the name.
 update-skills.ps1 and start-session.ps1 run this program, so a new skill gets its emoji without any other step.
 
-usage: python skill_emojis.py [--mcp <folder with sessions.json>] [--check | --remove]
+usage: python skill_emojis.py [--config <sessions.json>] [--check | --remove]
 Only emojis that start with "skill_" and were made by this bot are changed. The bot needs the right "Create Expressions". Needs Pillow.
 """
 import argparse, atexit, base64, glob, io, json, os, re, sys, time, urllib.error, urllib.request
@@ -25,27 +25,17 @@ def picture(label, color):
         size -= 2
     d.text((64 - (b[0] + b[2]) / 2, 64 - (b[1] + b[3]) / 2), label, font=f, fill="white"); out = io.BytesIO(); im.save(out, "PNG"); return out.getvalue()
 
-def mcp_folder():
-    """The folder mcp of myMCP; an older setup keeps it next to myMCP."""
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    inside, outside = os.path.join(repo, "mcp"), os.path.join(os.path.dirname(repo), "mcp")
-    has = lambda d: os.path.exists(os.path.join(d, "sessions.json"))
-    return outside if has(outside) and not has(inside) else inside
-
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--mcp", default=mcp_folder()); a.add_argument("--skills", default=os.path.expanduser("~/.claude/skills")); a.add_argument("--check", action="store_true"); a.add_argument("--remove", action="store_true"); a = a.parse_args()
-    # the first session that has a bot and a channel; its channel tells which server
-    state = channel = None
-    for s in json.load(open(os.path.join(a.mcp, "sessions.json"), encoding="utf-8-sig")).values():
-        d = os.path.join(a.mcp, s["stateDir"]); groups = list(json.load(open(os.path.join(d, "access.json"), encoding="utf-8-sig")).get("groups", {})) if os.path.exists(os.path.join(d, "access.json")) else []
-        if groups and os.path.exists(os.path.join(d, ".env")): state, channel = d, groups[0]; break
-    if not state: sys.exit("No session with a bot and a channel.")
-    lock = os.path.join(a.mcp, "skill-emojis.lock")         # sessions that open together must not make an emoji twice
+    a = argparse.ArgumentParser(); a.add_argument("--config", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sessions.json")); a.add_argument("--skills", default=os.path.expanduser("~/.claude/skills")); a.add_argument("--check", action="store_true"); a.add_argument("--remove", action="store_true"); a = a.parse_args()
+    c = json.load(open(a.config, encoding="utf-8-sig")); data = os.path.expanduser(c.get("dataDir") or "~/.claude/channels/myMCP"); os.makedirs(data, exist_ok=True)
+    # the first session with a channel; its channel tells which server
+    token, channel = next(((s.get("token") or c.get("token"), s["channels"][0]) for s in c["sessions"].values() if s.get("channels")), (None, None))
+    if not token: sys.exit("No session with a bot and a channel.")
+    lock = os.path.join(data, "skill-emojis.lock")         # sessions that open together must not make an emoji twice
     if os.path.exists(lock) and time.time() - os.path.getmtime(lock) > 300: os.remove(lock)
     try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
     except FileExistsError: sys.exit("Another run is working on it.")
     atexit.register(os.remove, lock)
-    token = re.search(r"^DISCORD_BOT_TOKEN=[\"']?([^\s\"']+)", open(os.path.join(state, ".env"), encoding="utf-8").read(), re.M)[1]
     def api(method, path, body=None):
         r = urllib.request.Request("https://discord.com/api/v10" + path, method=method, data=json.dumps(body).encode() if body else None, headers={"Authorization": "Bot " + token, "User-Agent": "DiscordBot (https://discord.com, 1.0)", **({"Content-Type": "application/json"} if body else {})})
         try:
@@ -56,7 +46,7 @@ if __name__ == "__main__":
             sys.exit(f"Discord refused {method} {path}: {e.code} {t.get('message')}")
     guild = api("GET", f"/channels/{channel}")["guild_id"]; me = api("GET", "/users/@me")["id"]
     have = {e["name"]: e["id"] for e in api("GET", f"/guilds/{guild}/emojis") if e["name"].startswith(PREFIX) and e.get("user", {}).get("id") == me}
-    want = {} if a.remove else dict(skills(a.skills)); memo = os.path.join(a.mcp, "skill-emojis.json"); drawn = json.load(open(memo, encoding="utf-8")) if os.path.exists(memo) else {}
+    want = {} if a.remove else dict(skills(a.skills)); memo = os.path.join(data, "skill-emojis.json"); drawn = json.load(open(memo, encoding="utf-8")) if os.path.exists(memo) else {}
     old = {n for n in set(want) & set(have) if drawn.get(n) != want[n]}        # the label changed: Discord cannot change a picture, so the emoji is made again
     for n in sorted(old):
         if not a.check: api("DELETE", f"/guilds/{guild}/emojis/{have[n]}")

@@ -5,12 +5,8 @@
 #        update-sessions.ps1 -Restart                      no update: only restart every open session, for example after a change of the plugin
 param([switch]$Check, [switch]$Restart, [int]$WaitMinutes = 60, [string]$Last = "butler", [switch]$Here, [string]$Config, [int]$Every = 15)
 $ErrorActionPreference = "Stop"
-if (-not $Config) {
-    $repo = Split-Path $PSScriptRoot; $Config = Join-Path $repo "mcp\sessions.json"
-    $outside = Join-Path (Split-Path $repo) "mcp\sessions.json"      # an older setup keeps the folder mcp next to myMCP
-    if (-not (Test-Path -LiteralPath $Config) -and (Test-Path -LiteralPath $outside)) { $Config = $outside }
-}
-$log = Join-Path (Split-Path $Config) "update.log"; $session = Join-Path $PSScriptRoot "session.ps1"
+. (Join-Path $PSScriptRoot "settings.ps1"); $set = Read-Settings $Config; $Config = $set.Config
+$log = Join-Path $set.Data "update.log"; $session = Join-Path $PSScriptRoot "session.ps1"
 function Write-Line($text) { $text; Add-Content -LiteralPath $log -Value "$(Get-Date -Format 'MM-dd HH:mm:ss') $text" -Encoding UTF8 }
 function Send-Note($text) {
     Write-Line $text

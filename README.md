@@ -29,7 +29,7 @@ myMCP 以[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-of
 - **集中管理**：由一個專責的管家 session（Manager）接收 Discord 指令，負責啟動、停止與重新啟動其他 session。
 - **版本更新**：更新 Claude Code 後，依序重新啟動執行中的 session，並接續原有對話。
 - **對話接續**：依設定檔還原各專案的對話，並於啟動後驗證 Discord 連線。
-- **設定隔離**：每個 session 使用獨立的設定資料夾，分別管理 bot token 與頻道允許清單。
+- **單一設定檔**：所有 session 的名稱、專案資料夾、頻道與 bot token 集中於 `sessions.json`。
 - **Skill 同步**：從 Git repository 更新 skill，執行中的 session 無須重新啟動。
 - **完整的權限請求**：於私訊中直接顯示提出請求的 session、操作目的與完整內容。
 - **獨立通知**：透過 webhook 發送訊息、附件與定期進度，不依賴 session 的執行狀態。
@@ -39,42 +39,29 @@ myMCP 以[官方 Discord 外掛](https://github.com/anthropics/claude-plugins-of
 ```mermaid
 flowchart LR
     D[Discord]
+    F[(sessions.json)]
     subgraph S1[管家]
         M1[MCP server] <--> B[session]
-        M1 -.->|讀取設定| F1[(mcp/butler)]
     end
     subgraph S2[專案 A]
         M2[MCP server] <--> P1[session]
-        M2 -.->|讀取設定| F2[(mcp/project-a)]
     end
     subgraph S3[專案 B]
         M3[MCP server] <--> P2[session]
-        M3 -.->|讀取設定| F3[(mcp/project-b)]
     end
     D <--> M1
     D <--> M2
     D <--> M3
+    F -.-> S1
+    F -.-> S2
+    F -.-> S3
 ```
 
-**每個 session 皆具備獨立的 MCP 環境**，由下列兩部分組成：
+**所有設定集中於單一檔案 `sessions.json`**，檔案中的每個區塊對應一個 session：
 
-- **MCP server**：程式碼由官方外掛統一提供，每個 session 啟動時各自執行一個獨立的程序。
-- **設定資料夾**：位於 `mcp/<名稱>`，包含 bot token、頻道允許清單與接收的附件。
-
-每個 MCP server 只讀取所屬 session 的設定，因此各 session 僅處理其允許清單中的頻道。管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
-
-所有設定集中於本專案的 [`mcp`](mcp/README.md) 資料夾，由 [`setup.ps1`](#安裝) 依 `.env` 自動建立。其中包含 bot token 等機密資訊，因此各 session 的設定僅存放於本機，不納入版本控制：
-
-```text
-myMCP/
-├── .env                 統一的初始化設定（僅存放於本機）
-├── mcp/                 所有 session 的 MCP 設定
-│   ├── sessions.json    session 清單（僅存放於本機）
-│   ├── butler/          管家的 bot token、允許清單與附件（僅存放於本機）
-│   ├── project-a/       （僅存放於本機）
-│   └── project-b/       （僅存放於本機）
-└── powershell/、bash/、python/     session 管理、更新與通知工具
-```
+- **啟動**：`session.ps1 start` 依各區塊的名稱、專案資料夾與頻道開啟對應的 session。
+- **隔離**：每個 session 啟動時各自執行一個獨立的 MCP server，僅處理所屬區塊列出的頻道。
+- **管家**：管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
 
 ### 使用案例
 
@@ -160,32 +147,25 @@ MCP（Model Context Protocol）是模型與外部工具整合的開放協定。C
    /plugin install discord@claude-plugins-official
    ```
 
-2. 取得本專案並建立 `.env`。**本專案只需 clone 一次**，所有 session 共用同一份程式：
+2. 取得本專案並建立設定檔 `sessions.json`。**本專案只需 clone 一次**，所有 session 共用同一份程式：
 
    ```powershell
    git clone https://github.com/OuChiaYun/myMCP.git
    Set-Location myMCP
-   Copy-Item .env.example .env
-   notepad .env
+   Copy-Item sessions.example.json sessions.json
+   notepad sessions.json
    ```
 
-   於 `.env` 填入 bot token、Discord 使用者 ID，以及各 session 的頻道與專案資料夾：
+   於 `sessions.json` 填入 bot token、Discord 使用者 ID，以及各 session 的專案資料夾與頻道。範例檔列出所有可用的設定，不需要的 session 與選填欄位請刪除；欄位說明請參閱[設定](#設定)。
 
-   ```ini
-   DISCORD_BOT_TOKEN=<bot token>
-   DISCORD_USER_ID=<使用者 ID>
-   SESSION_butler=<頻道 ID>
-   SESSION_my-project=<頻道 ID>;C:\path\to\project
-   ```
-
-3. 執行初始化：
+3. 啟動所有 session：
 
    ```powershell
    Set-ExecutionPolicy -Scope Process Bypass    # 僅於目前視窗允許執行 .ps1
-   .\powershell\setup.ps1
+   .\powershell\session.ps1 start
    ```
 
-   `setup.ps1` 會依 `.env` 在 `mcp` 資料夾中建立所有 session 的設定。日後新增專案或更換 token 時，修改 `.env` 並重新執行即可；其他既有設定不會被變更。
+   首次啟動時，請於各視窗確認信任該專案資料夾。
 
 4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`（資料夾需自行建立）。
 
@@ -195,10 +175,10 @@ MCP（Model Context Protocol）是模型與外部工具整合的開放協定。C
 
 ```powershell
 .\powershell\session.ps1 status                 # 列出所有 session 的狀態
+.\powershell\session.ps1 start                  # 啟動 sessions.json 中所有已停止的 session
 .\powershell\session.ps1 start my-project       # 啟動並接續對話；首次執行時建立新對話
 .\powershell\session.ps1 stop my-project
 .\powershell\session.ps1 restart my-project
-.\powershell\session.ps1 move my-project        # 將 bot 設定移至 mcp\my-project 並重新啟動
 ```
 
 `stop` 與 `restart` 預設不會中斷執行中的工作；如需強制執行，請加上 `-Force`。
@@ -282,66 +262,52 @@ bash/progress-heartbeat.sh stop
 
 ## 設定
 
-所有 session 的 MCP 設定集中於 `mcp` 資料夾，由 `setup.ps1` 依 `.env` 建立，並可於建立後手動調整：
-
-```text
-mcp/
-├── sessions.json        各 session 的專案資料夾、設定資料夾與對話 ID
-├── butler/
-│   ├── .env             bot token
-│   ├── access.json      允許的使用者與頻道
-│   └── inbox/           接收的附件
-└── my-project/
-```
-
-### `sessions.json`
+`sessions.json` 為唯一的設定檔，由 [`sessions.example.json`](sessions.example.json) 複製而來，僅存放於本機：
 
 ```json
 {
-  "butler": {
-    "folder": "C:\\path\\to\\myMCP\\butler",
-    "stateDir": "butler",
-    "sessionId": ""
-  },
-  "my-project": {
-    "folder": "C:\\path\\to\\project",
-    "stateDir": "my-project",
-    "sessionId": ""
+  "token": "<bot token>",
+  "userId": "<Discord 使用者 ID>",
+  "sessions": {
+    "butler": {
+      "folder": "butler",
+      "channels": ["<頻道 ID>"]
+    },
+    "my-project": {
+      "folder": "C:/path/to/project",
+      "channels": ["<頻道 ID>"]
+    }
   }
 }
 ```
 
-| 欄位 | 說明 |
-| --- | --- |
-| `folder` | 專案資料夾的路徑 |
-| `stateDir` | `mcp` 下的設定資料夾，包含 `.env` 與 `access.json`；亦可指定完整路徑 |
-| `sessionId` | 要接續的對話 ID，由連線檢查自動更新 |
+`sessions` 中的每個名稱即為 session 的名稱。新增 session 時，加入一個區塊並執行 `session.ps1 start <名稱>`；修改既有 session 時，僅需重新啟動該 session。
 
-### 已讀回應表情
+### 共用設定
 
-Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。各專案可於 `.claude/settings.local.json`（或共用的 `.claude/settings.json`）個別設定：
+| 欄位 | 必填 | 說明 |
+| --- | --- | --- |
+| `token` | 是 | 所有 session 共用的 bot token |
+| `userId` | 是 | 允許操作 session 的 Discord 使用者 ID |
+| `dataDir` | 否 | 執行期間資料的位置，預設為 `~/.claude/channels/myMCP` |
 
-```json
-{
-  "env": {
-    "DISCORD_ACK_REACTION": "👍"
-  }
-}
-```
+### 各 session 的設定
 
-設定於透過 `session.ps1` 啟動或重新啟動 session 時生效：
+| 欄位 | 必填 | 說明 |
+| --- | --- | --- |
+| `folder` | 是 | 專案資料夾；路徑請使用 `/`，相對路徑以本專案為基準 |
+| `channels` | 是 | 處理的頻道 ID，可列出多個 |
+| `requireMention` | 否 | 是否須提及（@）bot 才處理訊息，預設為 `true` |
+| `ackReaction` | 否 | 收到訊息時的回應表情，預設為 👀；空字串表示停用，自訂表情使用 `<:名稱:ID>` 格式 |
+| `token` | 否 | 該 session 專用的 bot token，預設使用共用的 `token` |
 
-- 空字串：停用已讀回應。
-- 未設定：沿用 `access.json` 的 `ackReaction`。
-- 自訂表情：使用 `<:名稱:ID>` 格式。
+官方外掛要求每個 session 具備獨立的設定資料夾，因此啟動時會依 `sessions.json` 自動產生於 `dataDir`，其中亦包含接收的附件與對話 ID。這些檔案由程式管理，無須手動編輯。
 
 ### 多個 session
 
-每個 session 應使用不同的 `stateDir`，並於各自的 `access.json` 中僅列出所屬頻道。來自允許清單以外頻道的訊息將被忽略。`setup.ps1` 建立的頻道預設須提及（@）bot 才會處理訊息；如不需提及，請將 `requireMention` 改為 `false`。
+每個頻道應僅指定給一個 session。來自未列出頻道的訊息將被忽略。
 
 建議將外掛的預設設定位置 `~/.claude/channels/discord` 保持空白。如此一來，未指定設定的 session 會因缺少 token 而無法連線，可避免誤用其他 session 的頻道。
-
-`.env` 中的 bot 由所有 session 共用。如需為特定 session 指定不同的 bot，請將 `mcp/<名稱>/.env` 的內容改為 `DISCORD_BOT_TOKEN=<token>`（移除首行註解），`setup.ps1` 即不會覆寫該設定。
 
 多個 session 共用同一個 bot 時，私訊會傳送至所有允許該使用者的 session。因此建議以頻道進行對話，私訊僅用於權限請求。
 
@@ -349,12 +315,9 @@ Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。�
 
 ```text
 myMCP/
-├── mcp/                          所有 session 的 MCP 設定
-│   ├── README.md                 資料夾結構說明
-│   └── access.example.json       頻道允許清單的範本
 ├── powershell/                   PowerShell 指令
-│   ├── setup.ps1                 依 .env 建立所有 session 的設定
-│   ├── session.ps1               啟動、停止、重新啟動、查詢狀態與移動設定
+│   ├── session.ps1               啟動、停止、重新啟動與查詢狀態
+│   ├── settings.ps1              讀取與檢查 sessions.json
 │   ├── start-session.ps1         於目前的視窗啟動 session
 │   ├── check-session.ps1         驗證 Discord 連線
 │   ├── update-sessions.ps1       更新 Claude Code 並重新啟動 session
@@ -372,19 +335,19 @@ myMCP/
 │   ├── CLAUDE.md                 管家的指令與行為規則
 │   └── .claude/settings.json     管家的權限設定
 ├── skills/                       skill 的目錄結構與撰寫說明
-├── .env.example                  初始化設定的範本
+├── sessions.example.json         設定檔範例，列出所有可用的設定
 ├── docs/                         架構圖與使用案例
 └── LICENSE
 ```
 
 ## 安全性
 
-- **存取權限**：能傳送訊息給 bot 的使用者，即具備操作該電腦的能力。`access.json` 應僅加入受信任的使用者，並維持 `allowlist` 政策。
+- **存取權限**：能傳送訊息給 bot 的使用者，即具備操作該電腦的能力。`userId` 應僅填入本人的 ID。
 - **管家權限**：管家預設可操作整台電腦。執行刪除與 `git push` 前須經使用者核准，並禁止讀取密碼、token 與金鑰。相關規則定義於 `butler/CLAUDE.md` 與 `butler/.claude/settings.json`。
 - **頻道允許清單**：管家不得修改允許清單，新增頻道須由使用者於本機完成。
 - **Skill 來源**：Skill 會影響所有 session 的行為，請僅使用受信任的 repository。
 - **機密資訊**：bot token 與 webhook 網址皆屬機密，如有外洩，請立即於 Discord 重新產生。
-- **版本控制**：`.env`、`access.json`、`sessions.json` 與 `mcp` 中各 session 的資料夾已列入 `.gitignore`。
+- **版本控制**：`sessions.json` 包含 bot token，已列入 `.gitignore`。
 
 ## 已知限制
 

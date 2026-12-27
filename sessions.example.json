@@ -1,0 +1,23 @@
+{
+  "token": "<bot token>",
+  "userId": "<your Discord user ID>",
+  "dataDir": "~/.claude/channels/myMCP",
+  "sessions": {
+    "butler": {
+      "folder": "butler",
+      "channels": ["<channel ID of the butler>"],
+      "requireMention": false
+    },
+    "project-a": {
+      "folder": "C:/path/to/project-a",
+      "channels": ["<channel ID of project-a>"]
+    },
+    "project-b": {
+      "folder": "C:/path/to/project-b",
+      "channels": ["<channel ID of project-b>", "<another channel ID>"],
+      "requireMention": true,
+      "ackReaction": "👍",
+      "token": "<token of another bot>"
+    }
+  }
+}

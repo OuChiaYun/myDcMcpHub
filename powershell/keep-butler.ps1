@@ -3,12 +3,8 @@
 # usage: keep-butler.ps1 [-Name butler] | -Install | -Remove | -Reset
 param([string]$Name = "butler", [switch]$Install, [switch]$Remove, [switch]$Reset, [string]$Config)
 $ErrorActionPreference = "Stop"
-if (-not $Config) {
-    $repo = Split-Path $PSScriptRoot; $Config = Join-Path $repo "mcp\sessions.json"
-    $outside = Join-Path (Split-Path $repo) "mcp\sessions.json"      # an older setup keeps the folder mcp next to myMCP
-    if (-not (Test-Path -LiteralPath $Config) -and (Test-Path -LiteralPath $outside)) { $Config = $outside }
-}
-$task = "claude-keep-$Name"; $count = Join-Path (Split-Path $Config) "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "powershell\session.ps1"
+. (Join-Path $PSScriptRoot "settings.ps1"); $set = Read-Settings $Config; $Config = $set.Config
+$task = "claude-keep-$Name"; $count = Join-Path $set.Data "$Name.failures"; $session = Join-Path (Split-Path $PSScriptRoot) "powershell\session.ps1"
 if ($Install) {
     # Runs only while you are signed in to Windows, because a session needs a window.
     $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Name $Name"

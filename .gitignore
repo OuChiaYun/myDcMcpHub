@@ -14,7 +14,3 @@ __pycache__/
 butler/CLAUDE.local.md
 *.failures
 *.pid
-# the settings of the sessions stay on this computer
-/mcp/*
-!/mcp/README.md
-!/mcp/access.example.json
