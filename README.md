@@ -63,7 +63,7 @@ flowchart LR
 
 每個 MCP server 只讀取所屬 session 的設定，因此各 session 僅處理其允許清單中的頻道。管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
 
-`mcp` 資料夾包含 bot token 等機密資訊，因此置於 repository 之外，不納入版本控制。此資料夾由 [`setup.ps1`](#安裝) 於初始化時自動建立：
+`mcp` 資料夾包含 bot token 等機密資訊，因此置於 repository 之外，不納入版本控制。此資料夾由 [`setup.ps1`](#安裝) 依 `.env` 自動建立：
 
 ```text
 <工作目錄>/
@@ -159,24 +159,32 @@ MCP（Model Context Protocol）是模型與外部工具整合的開放協定。C
    /plugin install discord@claude-plugins-official
    ```
 
-2. 取得本專案並執行初始化。**本專案只需 clone 一次**，所有 session 共用同一份程式：
+2. 取得本專案並建立 `.env`。**本專案只需 clone 一次**，所有 session 共用同一份程式：
 
    ```powershell
    git clone https://github.com/OuChiaYun/myMCP.git
    Set-Location myMCP
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+   於 `.env` 填入 bot token、Discord 使用者 ID，以及各 session 的頻道與專案資料夾：
+
+   ```ini
+   DISCORD_BOT_TOKEN=<bot token>
+   DISCORD_USER_ID=<使用者 ID>
+   SESSION_butler=<頻道 ID>
+   SESSION_my-project=<頻道 ID>;C:\path\to\project
+   ```
+
+3. 執行初始化：
+
+   ```powershell
    Set-ExecutionPolicy -Scope Process Bypass    # 僅於目前視窗允許執行 .ps1
    .\powershell\setup.ps1
    ```
 
-   `setup.ps1` 會詢問 bot token、Discord 使用者 ID 與頻道 ID，並在 `myMCP` 旁建立 `mcp` 資料夾與管家的設定。
-
-3. 為每個專案新增一個 session：
-
-   ```powershell
-   .\powershell\setup.ps1 -Name my-project -Folder C:\path\to\project
-   ```
-
-   Bot token 可直接按 Enter，沿用第一個 session 的 bot。既有的設定不會被覆寫。
+   `setup.ps1` 會依 `.env` 在 `myMCP` 旁建立 `mcp` 資料夾與所有 session 的設定。日後新增專案或更換 token 時，修改 `.env` 並重新執行即可；其他既有設定不會被變更。
 
 4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`（資料夾需自行建立）。
 
@@ -273,7 +281,7 @@ bash/progress-heartbeat.sh stop
 
 ## 設定
 
-所有 session 的 MCP 設定集中於與 `myMCP` 同層的 `mcp` 資料夾，由 `setup.ps1` 建立，並可於建立後手動調整：
+所有 session 的 MCP 設定集中於與 `myMCP` 同層的 `mcp` 資料夾，由 `setup.ps1` 依 `myMCP/.env` 建立，並可於建立後手動調整：
 
 ```text
 mcp/
@@ -332,14 +340,16 @@ Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。�
 
 建議將外掛的預設設定位置 `~/.claude/channels/discord` 保持空白。如此一來，未指定設定的 session 會因缺少 token 而無法連線，可避免誤用其他 session 的頻道。
 
-多個 session 可共用同一個 bot，但私訊會傳送至所有允許該使用者的 session。因此建議以頻道進行對話，私訊僅用於權限請求。
+`.env` 中的 bot 由所有 session 共用。如需為特定 session 指定不同的 bot，請將 `mcp/<名稱>/.env` 的內容改為 `DISCORD_BOT_TOKEN=<token>`（移除首行註解），`setup.ps1` 即不會覆寫該設定。
+
+多個 session 共用同一個 bot 時，私訊會傳送至所有允許該使用者的 session。因此建議以頻道進行對話，私訊僅用於權限請求。
 
 ## 專案結構
 
 ```text
 myMCP/
 ├── powershell/                   PowerShell 指令
-│   ├── setup.ps1                 初始化 mcp 資料夾與新增 session
+│   ├── setup.ps1                 依 .env 建立 mcp 資料夾與 session 設定
 │   ├── session.ps1               啟動、停止、重新啟動、查詢狀態與移動設定
 │   ├── start-session.ps1         於目前的視窗啟動 session
 │   ├── check-session.ps1         驗證 Discord 連線
@@ -358,7 +368,8 @@ myMCP/
 │   ├── CLAUDE.md                 管家的指令與行為規則
 │   └── .claude/settings.json     管家的權限設定
 ├── skills/                       skill 的目錄結構與撰寫說明
-├── config/                       設定範本
+├── config/                       頻道允許清單的範本
+├── .env.example                  初始化設定的範本
 ├── docs/                         架構圖與使用案例
 └── LICENSE
 ```

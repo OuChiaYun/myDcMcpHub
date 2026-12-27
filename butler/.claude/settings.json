@@ -48,6 +48,8 @@
       "Edit(../../mcp/**)",
       "Read(~/.claude/channels/**)",
       "Edit(~/.claude/channels/**)",
+      "Read(../.env)",
+      "Edit(../.env)",
       "Read(**/.env)",
       "Edit(**/.env)",
       "Read(~/.ssh/**)",

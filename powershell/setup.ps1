@@ -1,49 +1,66 @@
-# Creates the folder mcp next to myMCP and the settings of one session. Nothing that exists is overwritten.
-# usage: setup.ps1                                       first time: creates mcp and the butler
-#        setup.ps1 -Name my-project -Folder C:\path      adds a session for a project
-#        optional: -User <Discord user id> -Channel <channel id>       what is missing is asked for
-param([string]$Name = "butler", [string]$Folder, [string]$User, [string]$Channel, [string]$Mcp)
+# Creates the folder mcp next to myMCP from the file .env (see .env.example). It asks nothing.
+# usage: setup.ps1        run it again after a change of .env: new sessions are added, a new token is passed on.
+#                         Channels, conversations and other settings that exist already are not changed.
+param([string]$EnvFile, [string]$Mcp)
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
+if (-not $EnvFile) { $EnvFile = Join-Path $repo ".env" }
 if (-not $Mcp) { $Mcp = Join-Path (Split-Path $repo) "mcp" }
-$config = Join-Path $Mcp "sessions.json"; $state = Join-Path $Mcp $Name
-if ($Name -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw "Use only letters, digits, - and _ in the name: $Name" }
-$all = if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json } else { New-Object psobject }
-$names = @($all.PSObject.Properties | ForEach-Object { $_.Name })
-if ($Name -in $names) { "'$Name' is set up already: $config"; return }
-if (Test-Path -LiteralPath $state) { throw "$state exists already, but '$Name' is not in $config. Nothing was changed." }
+if (-not (Test-Path -LiteralPath $EnvFile)) { throw "No $EnvFile. Copy .env.example to .env and fill it in." }
 
+# 1. Read and check everything first, so that a mistake leaves nothing half done.
+$token = ""; $user = ""; $wanted = [ordered]@{}; $wrong = @()
+foreach ($line in Get-Content -LiteralPath $EnvFile -Encoding UTF8) {
+    if ($line -notmatch '^\s*([^#=\s]+)\s*=\s*(.*?)\s*$') { continue }
+    $key = $Matches[1]; $value = $Matches[2].Trim('"')
+    if ($key -eq "DISCORD_BOT_TOKEN") { $token = $value }
+    elseif ($key -eq "DISCORD_USER_ID") { $user = $value }
+    elseif ($key -match '^SESSION_([A-Za-z0-9][A-Za-z0-9_-]*)$') {
+        $name = $Matches[1]; $channel, $folder = $value -split ';', 2 | ForEach-Object { $_.Trim().Trim('"') }
+        if (-not $folder -and $name -eq "butler") { $folder = Join-Path $repo "butler" }
+        if ($wanted.Contains($name)) { $wrong += "${key}: written twice" }
+        if ($channel -notmatch '^\d{17,20}$') { $wrong += "${key}: '$channel' is not a channel ID" }
+        if (-not $folder -or -not (Test-Path -LiteralPath $folder -PathType Container)) { $wrong += "${key}: no such folder: '$folder'" }
+        else { $folder = (Get-Item -LiteralPath $folder).FullName.TrimEnd('\') }
+        $wanted[$name] = @{ channel = $channel; folder = $folder }
+    } else { $wrong += "${key}: unknown setting" }
+}
+if (-not $token) { $wrong += "DISCORD_BOT_TOKEN: empty" }
+if ($user -notmatch '^\d{17,20}$') { $wrong += "DISCORD_USER_ID: '$user' is not a user ID" }
+if (-not $wanted.Count) { $wrong += "no SESSION_<name> line" }
+
+$config = Join-Path $Mcp "sessions.json"
+$all = if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json } else { New-Object psobject }
+$known = @($all.PSObject.Properties | ForEach-Object { $_.Name })
+$used = @{}
+foreach ($n in $known) { $used[$all.$n.folder] = $n }
+foreach ($n in $wanted.Keys) {
+    if ($n -in $known) { continue }
+    $f = $wanted[$n].folder
+    if ($f -and $used[$f]) { $wrong += "SESSION_${n}: the session '$($used[$f])' uses this folder already" } elseif ($f) { $used[$f] = $n }
+    if (Test-Path -LiteralPath (Join-Path $Mcp $n)) { $wrong += "SESSION_${n}: $(Join-Path $Mcp $n) exists, but is not in sessions.json" }
+}
+if ($wrong) { throw "Nothing was changed. Correct ${EnvFile}:`n  $($wrong -join "`n  ")" }
 foreach ($t in "claude", "bun", "python") { if (-not (Get-Command $t -ErrorAction SilentlyContinue)) { Write-Warning "$t was not found. Install it before you start a session." } }
 
-if (-not $Folder) { $Folder = if ($Name -eq "butler") { Join-Path $repo "butler" } else { Read-Host "Project folder of $Name" } }
-if (-not (Test-Path -LiteralPath $Folder -PathType Container)) { throw "No such folder: $Folder" }
-$Folder = (Get-Item -LiteralPath $Folder).FullName.TrimEnd('\')
-foreach ($n in $names) { if ($all.$n.folder -eq $Folder) { throw "The session '$n' uses this folder already: $Folder" } }
-if (-not $User) { $User = Read-Host "Your Discord user ID" }
-if (-not $Channel) { $Channel = Read-Host "Discord channel ID for $Name" }
-foreach ($id in $User, $Channel) { if ($id -notmatch '^\d{17,20}$') { throw "Not a Discord ID: '$id' (turn on Developer Mode in Discord, then right-click > Copy ID)" } }
-
-# Sessions may share one bot: an empty answer uses the bot of the first session.
-$first = $null
-if ($names) {
-    $dir = $all.($names[0]).stateDir; if (-not [IO.Path]::IsPathRooted($dir)) { $dir = Join-Path $Mcp $dir }
-    if (Test-Path -LiteralPath (Join-Path $dir ".env")) { $first = Join-Path $dir ".env" }
+# 2. Write. The first line marks a token that came from here; a session with its own bot does not have it and keeps its token.
+$mark = "# written by setup.ps1 from myMCP/.env"; $text = "$mark`nDISCORD_BOT_TOKEN=$token`n"
+foreach ($n in $wanted.Keys) {
+    $state = Join-Path $Mcp $n; $file = Join-Path $state ".env"
+    if ($n -in $known) {
+        $dir = $all.$n.stateDir; if (-not [IO.Path]::IsPathRooted($dir)) { $dir = Join-Path $Mcp $dir }
+        $file = Join-Path $dir ".env"; $old = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { $mark }
+        if ($old.StartsWith($mark) -and $old -cne $text) { [IO.File]::WriteAllText($file, $text); "${n}: new token, restart it to use it" } else { "${n}: exists already, not changed" }
+        continue
+    }
+    $access = Get-Content -LiteralPath (Join-Path $repo "config\access.example.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    $access.allowFrom = @($user)
+    $access.groups = [pscustomobject]@{ $wanted[$n].channel = [pscustomobject]@{ requireMention = $true; allowFrom = @($user) } }
+    New-Item -ItemType Directory -Force $state | Out-Null
+    [IO.File]::WriteAllText($file, $text)
+    [IO.File]::WriteAllText((Join-Path $state "access.json"), ($access | ConvertTo-Json -Depth 10))
+    $all | Add-Member -NotePropertyName $n -NotePropertyValue ([pscustomobject]@{ folder = $wanted[$n].folder; stateDir = $n; sessionId = "" })
+    [IO.File]::WriteAllText($config, ($all | ConvertTo-Json -Depth 5))
+    "${n}: created in $state"
 }
-$token = $env:DISCORD_BOT_TOKEN
-if (-not $token) {
-    $hint = if ($first) { " (Enter: same bot as $($names[0]))" }
-    $token = (New-Object Net.NetworkCredential("", (Read-Host "Bot token$hint" -AsSecureString))).Password.Trim()
-}
-if (-not $token -and -not $first) { throw "A bot token is needed. Nothing was changed." }
-
-$access = Get-Content -LiteralPath (Join-Path $repo "config\access.example.json") -Raw -Encoding UTF8 | ConvertFrom-Json
-$access.allowFrom = @($User)
-$access.groups = [pscustomobject]@{ $Channel = [pscustomobject]@{ requireMention = $true; allowFrom = @($User) } }
-
-New-Item -ItemType Directory -Force $state | Out-Null
-if ($token) { [IO.File]::WriteAllText((Join-Path $state ".env"), "DISCORD_BOT_TOKEN=$token`n") } else { Copy-Item -LiteralPath $first (Join-Path $state ".env") }
-[IO.File]::WriteAllText((Join-Path $state "access.json"), ($access | ConvertTo-Json -Depth 10))
-$all | Add-Member -NotePropertyName $Name -NotePropertyValue ([pscustomobject]@{ folder = $Folder; stateDir = $Name; sessionId = "" })
-[IO.File]::WriteAllText($config, ($all | ConvertTo-Json -Depth 5))
-"Created: $state"
-"Next: .\powershell\session.ps1 start $Name"
+"Next: .\powershell\session.ps1 start <name>"
