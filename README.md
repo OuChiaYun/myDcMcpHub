@@ -63,7 +63,7 @@ flowchart LR
 
 每個 MCP server 只讀取所屬 session 的設定，因此各 session 僅處理其允許清單中的頻道。管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
 
-`mcp` 資料夾包含 bot token 等機密資訊，因此置於 repository 之外，不納入版本控制：
+`mcp` 資料夾包含 bot token 等機密資訊，因此置於 repository 之外，不納入版本控制。此資料夾由 [`setup.ps1`](#安裝) 於初始化時自動建立：
 
 ```text
 <工作目錄>/
@@ -159,28 +159,26 @@ MCP（Model Context Protocol）是模型與外部工具整合的開放協定。C
    /plugin install discord@claude-plugins-official
    ```
 
-2. 取得本專案並建立設定檔：
+2. 取得本專案並執行初始化。**本專案只需 clone 一次**，所有 session 共用同一份程式：
 
    ```powershell
    git clone https://github.com/OuChiaYun/myMCP.git
    Set-Location myMCP
-
-   $mcp = "..\mcp"        # 各 session 的 MCP 設定，位於 repository 之外
-   New-Item -ItemType Directory -Force "$mcp\butler", "$mcp\my-project", "$HOME\.claude\discord_webhooks" | Out-Null
-   foreach ($d in "butler", "my-project") {
-       if (-not (Test-Path "$mcp\$d\.env"))        { Copy-Item config\env.example "$mcp\$d\.env" }
-       if (-not (Test-Path "$mcp\$d\access.json")) { Copy-Item config\access.example.json "$mcp\$d\access.json" }
-   }
-   if (-not (Test-Path "$mcp\sessions.json")) { Copy-Item config\sessions.example.json "$mcp\sessions.json" }
+   Set-ExecutionPolicy -Scope Process Bypass    # 僅於目前視窗允許執行 .ps1
+   .\powershell\setup.ps1
    ```
 
-3. 編輯下列設定檔，欄位說明請參閱[設定](#設定)：
+   `setup.ps1` 會詢問 bot token、Discord 使用者 ID 與頻道 ID，並在 `myMCP` 旁建立 `mcp` 資料夾與管家的設定。
 
-   - `.env`：bot token
-   - `access.json`：允許的使用者與頻道 ID
-   - `sessions.json`：各 session 的專案資料夾
+3. 為每個專案新增一個 session：
 
-4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`。
+   ```powershell
+   .\powershell\setup.ps1 -Name my-project -Folder C:\path\to\project
+   ```
+
+   Bot token 可直接按 Enter，沿用第一個 session 的 bot。既有的設定不會被覆寫。
+
+4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`（資料夾需自行建立）。
 
 ## 使用方式
 
@@ -275,7 +273,7 @@ bash/progress-heartbeat.sh stop
 
 ## 設定
 
-所有 session 的 MCP 設定集中於與 `myMCP` 同層的 `mcp` 資料夾：
+所有 session 的 MCP 設定集中於與 `myMCP` 同層的 `mcp` 資料夾，由 `setup.ps1` 建立，並可於建立後手動調整：
 
 ```text
 mcp/
@@ -330,7 +328,7 @@ Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。�
 
 ### 多個 session
 
-每個 session 應使用不同的 `stateDir`，並於各自的 `access.json` 中僅列出所屬頻道。來自允許清單以外頻道的訊息將被忽略。
+每個 session 應使用不同的 `stateDir`，並於各自的 `access.json` 中僅列出所屬頻道。來自允許清單以外頻道的訊息將被忽略。`setup.ps1` 建立的頻道預設須提及（@）bot 才會處理訊息；如不需提及，請將 `requireMention` 改為 `false`。
 
 建議將外掛的預設設定位置 `~/.claude/channels/discord` 保持空白。如此一來，未指定設定的 session 會因缺少 token 而無法連線，可避免誤用其他 session 的頻道。
 
@@ -341,6 +339,7 @@ Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。�
 ```text
 myMCP/
 ├── powershell/                   PowerShell 指令
+│   ├── setup.ps1                 初始化 mcp 資料夾與新增 session
 │   ├── session.ps1               啟動、停止、重新啟動、查詢狀態與移動設定
 │   ├── start-session.ps1         於目前的視窗啟動 session
 │   ├── check-session.ps1         驗證 Discord 連線
@@ -359,7 +358,7 @@ myMCP/
 │   ├── CLAUDE.md                 管家的指令與行為規則
 │   └── .claude/settings.json     管家的權限設定
 ├── skills/                       skill 的目錄結構與撰寫說明
-├── config/                       設定範例
+├── config/                       設定範本
 ├── docs/                         架構圖與使用案例
 └── LICENSE
 ```
