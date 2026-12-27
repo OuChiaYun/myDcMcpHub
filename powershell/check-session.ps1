@@ -3,7 +3,11 @@
 # usage: check-session.ps1 -Name <name> -Since <UTC time> [-Seconds 180] [-Quiet]     exit 0: receives messages, 1: does not
 param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Since, [int]$Seconds = 180, [switch]$Quiet, [string]$Config)
 $ErrorActionPreference = "Stop"
-if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to myMCP
+if (-not $Config) {
+    $repo = Split-Path $PSScriptRoot; $Config = Join-Path $repo "mcp\sessions.json"
+    $outside = Join-Path (Split-Path $repo) "mcp\sessions.json"      # an older setup keeps the folder mcp next to myMCP
+    if (-not (Test-Path -LiteralPath $Config) -and (Test-Path -LiteralPath $outside)) { $Config = $outside }
+}
 $style = [Globalization.DateTimeStyles]::RoundtripKind; $from = [datetime]::Parse($Since, [Globalization.CultureInfo]::InvariantCulture, $style).ToUniversalTime()
 $all = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 $slug = $all.$Name.folder -replace '[^A-Za-z0-9]', '-'

@@ -25,8 +25,15 @@ def picture(label, color):
         size -= 2
     d.text((64 - (b[0] + b[2]) / 2, 64 - (b[1] + b[3]) / 2), label, font=f, fill="white"); out = io.BytesIO(); im.save(out, "PNG"); return out.getvalue()
 
+def mcp_folder():
+    """The folder mcp of myMCP; an older setup keeps it next to myMCP."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    inside, outside = os.path.join(repo, "mcp"), os.path.join(os.path.dirname(repo), "mcp")
+    has = lambda d: os.path.exists(os.path.join(d, "sessions.json"))
+    return outside if has(outside) and not has(inside) else inside
+
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--mcp", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "mcp")); a.add_argument("--skills", default=os.path.expanduser("~/.claude/skills")); a.add_argument("--check", action="store_true"); a.add_argument("--remove", action="store_true"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--mcp", default=mcp_folder()); a.add_argument("--skills", default=os.path.expanduser("~/.claude/skills")); a.add_argument("--check", action="store_true"); a.add_argument("--remove", action="store_true"); a = a.parse_args()
     # the first session that has a bot and a channel; its channel tells which server
     state = channel = None
     for s in json.load(open(os.path.join(a.mcp, "sessions.json"), encoding="utf-8-sig")).values():

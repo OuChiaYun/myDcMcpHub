@@ -63,16 +63,17 @@ flowchart LR
 
 每個 MCP server 只讀取所屬 session 的設定，因此各 session 僅處理其允許清單中的頻道。管家 session 採用相同的架構，並額外負責管理其他 session 的生命週期。
 
-`mcp` 資料夾包含 bot token 等機密資訊，因此置於 repository 之外，不納入版本控制。此資料夾由 [`setup.ps1`](#安裝) 依 `.env` 自動建立：
+所有設定集中於本專案的 [`mcp`](mcp/README.md) 資料夾，由 [`setup.ps1`](#安裝) 依 `.env` 自動建立。其中包含 bot token 等機密資訊，因此各 session 的設定僅存放於本機，不納入版本控制：
 
 ```text
-<工作目錄>/
-├── mcp/                 各 session 的設定，僅存放於本機
-│   ├── sessions.json    session 清單與對應的設定資料夾
-│   ├── butler/          管家的 bot token、允許清單與附件
-│   ├── project-a/
-│   └── project-b/
-└── myMCP/               本專案：session 管理、更新與通知工具
+myMCP/
+├── .env                 統一的初始化設定（僅存放於本機）
+├── mcp/                 所有 session 的 MCP 設定
+│   ├── sessions.json    session 清單（僅存放於本機）
+│   ├── butler/          管家的 bot token、允許清單與附件（僅存放於本機）
+│   ├── project-a/       （僅存放於本機）
+│   └── project-b/       （僅存放於本機）
+└── powershell/、bash/、python/     session 管理、更新與通知工具
 ```
 
 ### 使用案例
@@ -184,7 +185,7 @@ MCP（Model Context Protocol）是模型與外部工具整合的開放協定。C
    .\powershell\setup.ps1
    ```
 
-   `setup.ps1` 會依 `.env` 在 `myMCP` 旁建立 `mcp` 資料夾與所有 session 的設定。日後新增專案或更換 token 時，修改 `.env` 並重新執行即可；其他既有設定不會被變更。
+   `setup.ps1` 會依 `.env` 在 `mcp` 資料夾中建立所有 session 的設定。日後新增專案或更換 token 時，修改 `.env` 並重新執行即可；其他既有設定不會被變更。
 
 4. （選用）如需使用通知功能，請將 webhook 網址儲存於 `~/.claude/discord_webhooks/default.txt`（資料夾需自行建立）。
 
@@ -281,7 +282,7 @@ bash/progress-heartbeat.sh stop
 
 ## 設定
 
-所有 session 的 MCP 設定集中於與 `myMCP` 同層的 `mcp` 資料夾，由 `setup.ps1` 依 `myMCP/.env` 建立，並可於建立後手動調整：
+所有 session 的 MCP 設定集中於 `mcp` 資料夾，由 `setup.ps1` 依 `.env` 建立，並可於建立後手動調整：
 
 ```text
 mcp/
@@ -348,8 +349,11 @@ Session 收到訊息時，bot 可自動加上表情符號作為已讀回應。�
 
 ```text
 myMCP/
+├── mcp/                          所有 session 的 MCP 設定
+│   ├── README.md                 資料夾結構說明
+│   └── access.example.json       頻道允許清單的範本
 ├── powershell/                   PowerShell 指令
-│   ├── setup.ps1                 依 .env 建立 mcp 資料夾與 session 設定
+│   ├── setup.ps1                 依 .env 建立所有 session 的設定
 │   ├── session.ps1               啟動、停止、重新啟動、查詢狀態與移動設定
 │   ├── start-session.ps1         於目前的視窗啟動 session
 │   ├── check-session.ps1         驗證 Discord 連線
@@ -368,7 +372,6 @@ myMCP/
 │   ├── CLAUDE.md                 管家的指令與行為規則
 │   └── .claude/settings.json     管家的權限設定
 ├── skills/                       skill 的目錄結構與撰寫說明
-├── config/                       頻道允許清單的範本
 ├── .env.example                  初始化設定的範本
 ├── docs/                         架構圖與使用案例
 └── LICENSE
@@ -381,7 +384,7 @@ myMCP/
 - **頻道允許清單**：管家不得修改允許清單，新增頻道須由使用者於本機完成。
 - **Skill 來源**：Skill 會影響所有 session 的行為，請僅使用受信任的 repository。
 - **機密資訊**：bot token 與 webhook 網址皆屬機密，如有外洩，請立即於 Discord 重新產生。
-- **版本控制**：`.env`、`access.json`、`sessions.json` 與 webhook 資料夾已列入 `.gitignore`。
+- **版本控制**：`.env`、`access.json`、`sessions.json` 與 `mcp` 中各 session 的資料夾已列入 `.gitignore`。
 
 ## 已知限制
 

@@ -1,11 +1,14 @@
-# Creates the folder mcp next to myMCP from the file .env (see .env.example). It asks nothing.
+# Creates the settings of every session in the folder mcp from the file .env (see .env.example). It asks nothing.
 # usage: setup.ps1        run it again after a change of .env: new sessions are added, a new token is passed on.
 #                         Channels, conversations and other settings that exist already are not changed.
 param([string]$EnvFile, [string]$Mcp)
 $ErrorActionPreference = "Stop"
 $repo = Split-Path $PSScriptRoot
 if (-not $EnvFile) { $EnvFile = Join-Path $repo ".env" }
-if (-not $Mcp) { $Mcp = Join-Path (Split-Path $repo) "mcp" }
+if (-not $Mcp) {
+    $Mcp = Join-Path $repo "mcp"; $outside = Join-Path (Split-Path $repo) "mcp"      # an older setup keeps the folder mcp next to myMCP
+    if (-not (Test-Path -LiteralPath "$Mcp\sessions.json") -and (Test-Path -LiteralPath "$outside\sessions.json")) { $Mcp = $outside }
+}
 if (-not (Test-Path -LiteralPath $EnvFile)) { throw "No $EnvFile. Copy .env.example to .env and fill it in." }
 
 # 1. Read and check everything first, so that a mistake leaves nothing half done.
@@ -53,7 +56,7 @@ foreach ($n in $wanted.Keys) {
         if ($old.StartsWith($mark) -and $old -cne $text) { [IO.File]::WriteAllText($file, $text); "${n}: new token, restart it to use it" } else { "${n}: exists already, not changed" }
         continue
     }
-    $access = Get-Content -LiteralPath (Join-Path $repo "config\access.example.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    $access = Get-Content -LiteralPath (Join-Path $repo "mcp\access.example.json") -Raw -Encoding UTF8 | ConvertFrom-Json
     $access.allowFrom = @($user)
     $access.groups = [pscustomobject]@{ $wanted[$n].channel = [pscustomobject]@{ requireMention = $true; allowFrom = @($user) } }
     New-Item -ItemType Directory -Force $state | Out-Null

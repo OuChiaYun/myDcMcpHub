@@ -44,6 +44,8 @@
       "PowerShell(*git reset --hard*)"
     ],
     "deny": [
+      "Read(../mcp/**)",
+      "Edit(../mcp/**)",
       "Read(../../mcp/**)",
       "Edit(../../mcp/**)",
       "Read(~/.claude/channels/**)",

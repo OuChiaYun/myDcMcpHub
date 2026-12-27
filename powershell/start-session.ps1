@@ -6,7 +6,11 @@
 #   -NoCheck do not check the connection afterwards
 param([Parameter(Mandatory)][string]$Name, [switch]$New, [switch]$DryRun, [switch]$NoCheck, [string]$Config)
 $ErrorActionPreference = "Stop"
-if (-not $Config) { $Config = Join-Path (Split-Path (Split-Path $PSScriptRoot)) "mcp\sessions.json" }      # the folder mcp next to myMCP
+if (-not $Config) {
+    $repo = Split-Path $PSScriptRoot; $Config = Join-Path $repo "mcp\sessions.json"
+    $outside = Join-Path (Split-Path $repo) "mcp\sessions.json"      # an older setup keeps the folder mcp next to myMCP
+    if (-not (Test-Path -LiteralPath $Config) -and (Test-Path -LiteralPath $outside)) { $Config = $outside }
+}
 if (-not (Test-Path -LiteralPath $Config)) { throw "No settings: $Config (run powershell\setup.ps1 first)" }
 $s = (Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json).$Name
 if (-not $s) { throw "'$Name' is not in $Config" }
