@@ -11,11 +11,13 @@
       "requireMention": false
     },
     "project-a": {
+      "permission": "normal",
       "roles": ["developer"],
       "folder": "C:/path/to/project-a",
       "channels": ["<channel ID of project-a>"]
     },
     "project-b": {
+      "permission": "normal",
       "folder": "C:/path/to/project-b",
       "channels": ["<channel ID of project-b>", "<another channel ID>"],
       "requireMention": true,

@@ -278,6 +278,8 @@ Before the first use, create the folder `~/.claude/progress/`. The interval can 
       "channels": ["<channel ID>"]
     },
     "my-project": {
+      "permission": "normal",
+      "roles": ["developer"],
       "folder": "C:/path/to/project",
       "channels": ["<channel ID>"]
     }
