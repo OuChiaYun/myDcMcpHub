@@ -42,7 +42,7 @@ function Open-Session($n) {
     if ($LASTEXITCODE) { $script:failed = $true }
 }
 if ($Action -eq "status") {
-    foreach ($n in $all.Keys) { $o = Find-Session $all[$n]; if ($o) { "{0}: open, {1}, version {3} (process {2})" -f $n, $o.Status, $o.Id, $o.Version } else { "${n}: closed" } }
+    foreach ($n in $all.Keys) { $o = Find-Session $all[$n]; $r = "permission: $($all[$n].permission), roles: $($all[$n].roles -join ', ')"; if ($o) { "{0}: open, {1}, version {3} (process {2}), {4}" -f $n, $o.Status, $o.Id, $o.Version, $r } else { "${n}: closed, $r" } }
     return
 }
 if ($Action -eq "start" -and -not $Name) {

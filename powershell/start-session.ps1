@@ -25,9 +25,9 @@ if (-not $New -and $s.sessionId) {
     if (-not (Test-Path -LiteralPath "$HOME\.claude\projects\$slug\$($s.sessionId).jsonl")) { throw "The conversation $($s.sessionId) was not found. Use -New for a new one." }
     $run = @("--resume", $s.sessionId) + $run
 }
-if ($DryRun) { "folder:  $($s.folder)"; "bot:     $state"; "command: claude $($run -join ' ')"; return }
+if ($DryRun) { "permission: $($s.permission)"; "roles:   $($s.roles -join ', ')"; "folder:  $($s.folder)"; "bot:     $state"; "command: claude $($run -join ' ')"; return }
 
-Write-State $s
+Write-State $s; $run += Write-Rules $s
 Set-Content -LiteralPath $lock -Value $PID
 if (-not $NoCheck) {
     $check = Join-Path $PSScriptRoot "check-session.ps1"; $since = (Get-Date).ToUniversalTime().ToString("o")

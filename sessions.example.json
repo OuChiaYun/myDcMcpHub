@@ -4,11 +4,14 @@
   "dataDir": "~/.claude/channels/myMCP",
   "sessions": {
     "butler": {
+      "permission": "admin",
+      "roles": ["manager"],
       "folder": "butler",
       "channels": ["<channel ID of the butler>"],
       "requireMention": false
     },
     "project-a": {
+      "roles": ["developer"],
       "folder": "C:/path/to/project-a",
       "channels": ["<channel ID of project-a>"]
     },

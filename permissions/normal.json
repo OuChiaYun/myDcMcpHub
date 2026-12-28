@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(rm *)",
+      "Bash(* rm *)",
+      "Bash(rmdir *)",
+      "Bash(*Remove-Item*)",
+      "Bash(git push*)",
+      "Bash(* git push*)",
+      "Bash(*git clean*)",
+      "Bash(*git reset --hard*)",
+      "PowerShell(*Remove-Item*)",
+      "PowerShell(rm *)",
+      "PowerShell(del *)",
+      "PowerShell(*git push*)",
+      "PowerShell(*git clean*)",
+      "PowerShell(*git reset --hard*)",
+      "Bash(*git checkout -- *)"
+    ],
+    "deny": [
+      "Bash(*session.ps1*)",
+      "PowerShell(*session.ps1*)",
+      "Bash(*update-sessions.ps1*)",
+      "PowerShell(*update-sessions.ps1*)",
+      "Bash(*update-skills.ps1*)",
+      "PowerShell(*update-skills.ps1*)",
+      "Bash(*keep-butler.ps1*)",
+      "PowerShell(*keep-butler.ps1*)",
+      "Bash(*close-terminals.ps1*)",
+      "PowerShell(*close-terminals.ps1*)",
+      "Edit({repo}/**)",
+      "Read({repo}/sessions.json)",
+      "Read(~/.claude/channels/**)",
+      "Edit(~/.claude/channels/**)",
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Edit(~/.claude/.credentials.json)"
+    ]
+  }
+}

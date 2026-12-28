@@ -32,6 +32,7 @@ myDcMcpHub builds on the [official Discord plugin](https://github.com/anthropics
 - **Single settings file**: the names, project folders, channels and bot token of all sessions are kept in `sessions.json`.
 - **Skill synchronization**: skills are updated from a Git repository without restarting open sessions.
 - **Complete permission requests**: a direct message shows which session is asking, what for, and the content of the request.
+- **Permissions and roles**: each session has one permission (what it may do) and any number of roles (how it works), so only the butler can manage other sessions.
 - **Independent notifications**: messages, attachments and periodic progress reports are sent through a webhook, regardless of the state of the session.
 
 ## Architecture
@@ -62,6 +63,7 @@ flowchart LR
 - **Start**: `session.ps1 start` opens each session using the name, project folder and channels in its block.
 - **Isolation**: each session runs its own MCP server, which handles only the channels listed in that session's block.
 - **Butler**: the butler session has the same structure and also manages the life cycle of the other sessions.
+- **Permissions and roles**: each block names the permission and the roles of the session; they are applied on start. See [Permissions and roles](#permissions-and-roles).
 
 ### Use cases
 
@@ -191,7 +193,7 @@ For the first use, start it on the computer and confirm that you trust the folde
 .\powershell\session.ps1 start butler
 ```
 
-You can then give commands in natural language in the butler's Discord channel, for example "show the current status", "restart my-project" or "update the skills". The available commands and the rules of behavior are defined in [`butler/CLAUDE.md`](butler/CLAUDE.md) (in Traditional Chinese). Add your own commands in `butler/CLAUDE.local.md`.
+You can then give commands in natural language in the butler's Discord channel, for example "show the current status", "restart my-project" or "update the skills". The available commands are defined in [`roles/manager.md`](roles/manager.md) and the limits in [`permissions/admin.md`](permissions/admin.md) (in Traditional Chinese). Add your own commands in `butler/CLAUDE.local.md`.
 
 To keep the butler session running automatically after you sign in to Windows, install the scheduled task:
 
@@ -270,6 +272,8 @@ Before the first use, create the folder `~/.claude/progress/`. The interval can 
   "userId": "<Discord user ID>",
   "sessions": {
     "butler": {
+      "permission": "admin",
+      "roles": ["manager"],
       "folder": "butler",
       "channels": ["<channel ID>"]
     },
@@ -295,12 +299,40 @@ Each name in `sessions` is the name of a session. To add a session, add a block 
 
 | Field | Required | Description |
 | --- | --- | --- |
+| `permission` | No | What the session may do: `normal` (default) or `admin`. The butler needs `admin` |
+| `roles` | No | How the session works; several are allowed, none by default. The butler needs `["manager"]` |
 | `folder` | Yes | The project folder; use `/` in paths. Relative paths start from this project |
 | `channels` | Yes | The IDs of the channels to handle; more than one is allowed |
 | `requireMention` | No | Whether a message must mention (@) the bot to be handled; `true` by default |
 | `ackReaction` | No | The reaction added to a received message; 👀 by default. An empty string turns it off; custom emojis use the format `<:name:ID>` |
 
 The official plugin requires a separate settings folder for each session, so these folders are generated in `dataDir` from `sessions.json` on start. They also hold received attachments and the conversation ID. The files are managed by the scripts and do not need to be edited.
+
+### Permissions and roles
+
+The **permission** decides what a session may do, and Claude Code enforces it. A **role** describes how the session works and is text only, so it can never allow anything. The rules in `common.md` apply to every session.
+
+| Action | `normal` | `admin` |
+| --- | --- | --- |
+| Work on its own project, commit, reply, send notifications | Yes | Yes |
+| Change another project that the user mentions | Yes | Yes |
+| Delete files, `git push`, discard uncommitted changes | Asks first | Asks first |
+| Show, start, stop, restart or update sessions; update skills | No | Yes |
+| Change myDcMcpHub, including the permissions and roles | No | Yes |
+| Read or change `sessions.json`, tokens and keys | No | No |
+
+| Role | Workflow |
+| --- | --- |
+| `manager` | The butler: manages sessions with fixed commands |
+| `developer` | Software development: cause, design for approval, branch, test, change, verify, report |
+| `rd` | Research and experiments: question, plan for approval, trial run, full run, analysis, report |
+
+- **One permission, any number of roles**: for example `"roles": ["developer", "rd"]`. A session without a role follows only its permission and the rules of its project.
+- **Safe default**: a session without `permission` gets `normal`. An unknown permission or role stops the start with an error.
+- **New roles**: add `roles/<name>.md`. A new permission needs `permissions/<name>.md` (rules) and `permissions/<name>.json` (settings of Claude Code; `{repo}` stands for the folder of this project).
+- **Changes** take effect when the session is restarted.
+
+A project's own `CLAUDE.md` still applies, but it cannot allow what the permission forbids.
 
 ### Multiple sessions
 
@@ -330,9 +362,10 @@ myDcMcpHub/
 │   ├── notify_discord.py         format, split and attach files to notifications
 │   ├── permission_text.py        show complete permission requests
 │   └── skill_emojis.py           keep Discord emojis in step with the skills
-├── butler/
-│   ├── CLAUDE.md                 commands and rules of the butler
-│   └── .claude/settings.json     permission settings of the butler
+├── common.md                     rules of every session
+├── permissions/                  what a session may do: normal, admin
+├── roles/                        how a session works: manager, developer, rd
+├── butler/                       working folder of the butler session
 ├── skills/                       folder structure of skills and how to write them
 ├── sessions.example.json         example settings file with every available setting
 ├── docs/                         architecture diagrams and use cases
@@ -342,7 +375,8 @@ myDcMcpHub/
 ## Security
 
 - **Access**: anyone who can send messages to the bot can operate the computer. Enter only your own ID in `userId`.
-- **Butler permissions**: by default, the butler can operate the whole computer. It needs the user's approval before deleting anything or running `git push`, and it must not read passwords, tokens or keys. These rules are defined in `butler/CLAUDE.md` and `butler/.claude/settings.json`.
+- **Butler permissions**: by default, the butler can operate the whole computer. It needs the user's approval before deleting anything or running `git push`, and it must not read passwords, tokens or keys. These rules are defined in `permissions/admin.md` and `permissions/admin.json`.
+- **Limits of permissions**: permissions prevent mistakes and ordinary misuse. All sessions run under the same Windows account, so they are not a complete barrier against deliberate circumvention.
 - **Channel allowlist**: the butler must not change the allowlist; the user adds channels on the computer.
 - **Skill sources**: skills affect the behavior of all sessions. Use only repositories you trust.
 - **Secrets**: the bot token and webhook URLs are secrets. If one is leaked, regenerate it in Discord immediately.
