@@ -35,7 +35,7 @@ function Test-Settings($Set, [string]$Name) {       # what is wrong with this se
     if (@($s.permission).Count -ne 1) { $wrong += "only one permission is allowed" }
     $parts = @{ permissions = $s.permission; roles = $s.roles }
     foreach ($k in $parts.Keys) {
-        $known = @(Get-ChildItem -LiteralPath (Join-Path (Split-Path $PSScriptRoot) $k) -Filter *.md | ForEach-Object { $_.BaseName })
+        $known = @(Get-ChildItem -LiteralPath (Join-Path (Split-Path $PSScriptRoot) $k) -Directory | ForEach-Object { $_.Name })
         foreach ($r in $parts[$k]) { if ($r -notin $known) { $wrong += "'$r' is not in the folder $k (known: $($known -join ', '))" } }
     }
     foreach ($c in $s.channels) { if ("$c" -notmatch '^\d{17,20}$') { $wrong += "not a channel ID: '$c'" } }
@@ -58,11 +58,11 @@ function Write-Rules($s) {                          # the permission and the rol
     $repo = Split-Path $PSScriptRoot
     $rules = Join-Path $s.state "session-rules.md"; $settings = Join-Path $s.state "session-permissions.json"
     # what the session may do comes only from its permission; a role is only text and cannot allow anything
-    $files = @("common.md", "permissions\$($s.permission).md") + @($s.roles | ForEach-Object { "roles\$_.md" })
+    $files = @("common.md", "permissions\$($s.permission)\rules.md") + @($s.roles | ForEach-Object { "roles\$_\rules.md" })
     [IO.File]::WriteAllText($rules, (($files | ForEach-Object { [IO.File]::ReadAllText((Join-Path $repo $_)) }) -join "`n"))
     # Claude Code writes C:\folder as //c/folder in a permission
     $path = "//" + $repo.Substring(0, 1).ToLower() + $repo.Substring(2).Replace('\', '/')
-    [IO.File]::WriteAllText($settings, [IO.File]::ReadAllText((Join-Path $repo "permissions\$($s.permission).json")).Replace("{repo}", $path))
+    [IO.File]::WriteAllText($settings, [IO.File]::ReadAllText((Join-Path $repo "permissions\$($s.permission)\settings.json")).Replace("{repo}", $path))
     # snapshot off: a continued conversation must follow the rules of today, not those of its first start
     @("--settings", $settings, "--append-system-prompt-file", $rules, "--system-prompt-snapshot", "off")
 }

@@ -193,7 +193,7 @@ For the first use, start it on the computer and confirm that you trust the folde
 .\powershell\session.ps1 start butler
 ```
 
-You can then give commands in natural language in the butler's Discord channel, for example "show the current status", "restart my-project" or "update the skills". The available commands are defined in [`roles/manager.md`](roles/manager.md) and the limits in [`permissions/admin.md`](permissions/admin.md) (in Traditional Chinese). Add your own commands in `butler/CLAUDE.local.md`.
+You can then give commands in natural language in the butler's Discord channel, for example "show the current status", "restart my-project" or "update the skills". The available commands are defined in [`roles/manager/rules.md`](roles/manager/rules.md) and the limits in [`permissions/admin/rules.md`](permissions/admin/rules.md) (in Traditional Chinese). Add your own commands in `butler/CLAUDE.local.md`.
 
 To keep the butler session running automatically after you sign in to Windows, install the scheduled task:
 
@@ -329,7 +329,7 @@ The **permission** decides what a session may do, and Claude Code enforces it. A
 
 - **One permission, any number of roles**: for example `"roles": ["developer", "rd"]`. A session without a role follows only its permission and the rules of its project.
 - **Safe default**: a session without `permission` gets `normal`. An unknown permission or role stops the start with an error.
-- **New roles**: add `roles/<name>.md`. A new permission needs `permissions/<name>.md` (rules) and `permissions/<name>.json` (settings of Claude Code; `{repo}` stands for the folder of this project).
+- **One folder each**: a new role is a folder `roles/<name>/` with `rules.md`. A new permission is a folder `permissions/<name>/` with `rules.md` and `settings.json` (settings of Claude Code; `{repo}` stands for the folder of this project).
 - **Changes** take effect when the session is restarted.
 
 A project's own `CLAUDE.md` still applies, but it cannot allow what the permission forbids.
@@ -363,8 +363,13 @@ myDcMcpHub/
 │   ├── permission_text.py        show complete permission requests
 │   └── skill_emojis.py           keep Discord emojis in step with the skills
 ├── common.md                     rules of every session
-├── permissions/                  what a session may do: normal, admin
-├── roles/                        how a session works: manager, developer, rd
+├── permissions/                  what a session may do
+│   ├── normal/                   rules.md, settings.json
+│   └── admin/                    rules.md, settings.json
+├── roles/                        how a session works
+│   ├── manager/                  rules.md
+│   ├── developer/                rules.md
+│   └── rd/                       rules.md
 ├── butler/                       working folder of the butler session
 ├── skills/                       folder structure of skills and how to write them
 ├── sessions.example.json         example settings file with every available setting
@@ -375,7 +380,7 @@ myDcMcpHub/
 ## Security
 
 - **Access**: anyone who can send messages to the bot can operate the computer. Enter only your own ID in `userId`.
-- **Butler permissions**: by default, the butler can operate the whole computer. It needs the user's approval before deleting anything or running `git push`, and it must not read passwords, tokens or keys. These rules are defined in `permissions/admin.md` and `permissions/admin.json`.
+- **Butler permissions**: by default, the butler can operate the whole computer. It needs the user's approval before deleting anything or running `git push`, and it must not read passwords, tokens or keys. These rules are defined in `permissions/admin/`.
 - **Limits of permissions**: permissions prevent mistakes and ordinary misuse. All sessions run under the same Windows account, so they are not a complete barrier against deliberate circumvention.
 - **Channel allowlist**: the butler must not change the allowlist; the user adds channels on the computer.
 - **Skill sources**: skills affect the behavior of all sessions. Use only repositories you trust.
